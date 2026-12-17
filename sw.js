@@ -1,4 +1,4 @@
-var CACHE = "gijon-guia-v1";
+var CACHE = "gijon-guia-v2";
 var ARCHIVOS = ["./","index.html","manifest.webmanifest","leaflet.css","leaflet.js","icon-192.png","icon-512.png","icon-maskable-512.png",
   "images/layers.png","images/layers-2x.png","images/marker-icon.png","images/marker-icon-2x.png","images/marker-shadow.png"];
 self.addEventListener("install", function(e){
