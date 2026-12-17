@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8281c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gijón">
+<title>Gijón</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --vino:#c8281c; --vino2:#9e1d14; --crema:#fbf5e9; --papel:#fffdf8;
+    --mostaza:#d9a21b; --tinta:#2b2220; --gris:#6f625c; --linea:#e6dac4; --verde:#2f6b3f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:18px}
+  body{margin:0;background:var(--crema);color:var(--tinta);
+    font-family:Georgia,"Times New Roman",serif;line-height:1.45;
+    padding-bottom:env(safe-area-inset-bottom)}
+  button,input,textarea,a{font-family:inherit}
+  .azulejo{height:14px;background:
+    linear-gradient(45deg,var(--vino) 25%,transparent 25%) 0 0/14px 14px,
+    linear-gradient(-45deg,var(--vino) 25%,transparent 25%) 0 0/14px 14px,
+    var(--mostaza)}
+  header.top{background:var(--vino);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
+  header.top .row{display:flex;align-items:center;gap:12px}
+  .back{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;font-size:1rem;padding:10px 14px;min-height:44px}
+  header.top h1{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:.2px}
+  main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+  .hidden{display:none!important}
+
+  /* Inicio */
+  .hero{text-align:center;padding:26px 8px 10px}
+  .hero h2{font-size:3.2rem;margin:0;color:var(--vino);letter-spacing:1px}
+  .hero p{margin:6px 0 0;color:var(--gris);font-size:1.05rem}
+  .menu{display:grid;gap:14px;margin-top:22px}
+  .tile{display:block;width:100%;text-align:left;background:var(--papel);border:2px solid var(--linea);border-left:8px solid var(--vino);
+    border-radius:16px;padding:18px;color:inherit;font-size:1rem;min-height:84px}
+  .tile:active{background:#f6ecd6}
+  .tile b{display:block;font-size:1.35rem;color:var(--vino)}
+  .tile span{color:var(--gris);font-size:.95rem}
+
+  /* Rutas */
+  .intro{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;font-size:.98rem}
+  .intro p{margin:0 0 8px}.intro p:last-child{margin:0}
+  .progreso{margin:16px 0 6px;font-weight:700}
+  .barra{height:12px;background:#eadfc8;border-radius:8px;overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .3s}
+  .acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+  .acciones .btn,.acciones .chip{min-height:44px;padding:8px 6px;font-size:.92rem;border-radius:12px;font-weight:700;text-align:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--vino);background:var(--vino);color:#fff;
+    border-radius:12px;padding:12px 16px;font-size:1rem;text-decoration:none;min-height:48px;font-weight:700}
+  .btn.sec{background:transparent;color:var(--vino)}
+  .btn.ok{background:var(--verde);border-color:var(--verde)}
+  .btn.peq{padding:8px 12px;min-height:42px;font-size:.95rem}
+  .filtros{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}
+  .chip{border:2px solid var(--linea);background:var(--papel);border-radius:999px;padding:9px 16px;font-size:.95rem;min-height:42px;color:var(--tinta)}
+  .chip.on{background:var(--mostaza);border-color:var(--mostaza);font-weight:700}
+
+  .barrio{margin:26px 0 8px;padding:8px 14px;background:var(--vino2);color:#fff;border-radius:10px;font-size:1.15rem;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .barrio small{font-weight:400;opacity:.85;font-size:.85rem}
+  .card{background:var(--papel);border:2px solid var(--linea);border-radius:16px;padding:16px;margin:12px 0;position:relative}
+  .card.hecha{border-color:var(--verde);background:#f3f8f1}
+  .cab{display:flex;gap:12px;align-items:flex-start}
+  .num{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--vino);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem}
+  .hecha .num{background:var(--verde)}
+  .cab h3{margin:0;font-size:1.3rem;line-height:1.2}
+  .cab .sub{color:var(--gris);font-size:.9rem;margin-top:2px}
+  .fav{margin-left:auto;background:none;border:0;font-size:1.8rem;line-height:1;padding:4px 6px;min-width:44px;min-height:44px;color:#c9bca4}
+  .fav.on{color:var(--mostaza)}
+  .tapa{margin:12px 0 6px;background:#fff3cf;border:2px dashed var(--mostaza);border-radius:12px;padding:12px 14px}
+  .tapa .et{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:#8a6200;font-weight:700}
+  .tapa .nom{font-size:1.25rem;font-weight:700;color:var(--vino2)}
+  .tapa .det{font-size:.95rem;margin-top:3px}
+  .datos{font-size:.95rem;color:var(--tinta);margin:8px 0}
+  .datos div{margin:2px 0}
+  .aviso{font-size:.9rem;background:#fbe9e7;border-left:4px solid var(--vino);padding:8px 10px;border-radius:6px;margin:8px 0}
+  details{margin-top:8px}
+  summary{cursor:pointer;font-weight:700;color:var(--vino);padding:10px 0;min-height:44px;font-size:1rem}
+  details p{margin:6px 0}
+  ul.tb{margin:6px 0 6px 20px;padding:0}
+  textarea{width:100%;min-height:90px;border:2px solid var(--linea);border-radius:10px;padding:10px;font-size:1rem;background:#fff;color:var(--tinta)}
+  .botones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .botones .btn{padding:8px 4px;min-height:42px;font-size:.88rem;text-align:center;line-height:1.15}
+  .camino{display:flex;align-items:center;gap:10px;color:var(--gris);font-size:.9rem;margin:2px 0 2px 20px;padding-left:18px;border-left:4px dotted var(--mostaza);min-height:38px}
+  .extra{margin-top:30px;padding:12px 14px;border:2px dashed var(--vino);border-radius:12px;background:#fff;font-size:.95rem}
+  footer{max-width:720px;margin:0 auto;padding:6px 18px 30px;color:var(--gris);font-size:.85rem;text-align:center}
+  .barrio-acc{margin:-2px 0 4px;text-align:right}
+  .barrio-acc a{color:var(--vino);font-size:.95rem;font-weight:700;display:inline-block;padding:8px 4px;min-height:40px}
+  .form{background:var(--papel);border:2px solid var(--vino);border-radius:16px;padding:16px;margin:12px 0}
+  .form h3{margin:0 0 8px;color:var(--vino)}
+  .form label{display:block;font-weight:700;margin:12px 0 4px;font-size:.95rem}
+  .form input,.form select,.form textarea{width:100%;border:2px solid var(--linea);border-radius:10px;padding:11px;font-size:1rem;background:#fff;color:var(--tinta);font-family:inherit}
+  .form textarea{min-height:80px}
+  .propia{display:inline-block;font-size:.78rem;background:var(--mostaza);color:var(--tinta);border-radius:6px;padding:1px 7px;margin-left:6px;font-weight:700}
+  .num.mas{font-size:1.5rem}
+  .webin{margin:8px 0}
+  .indice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .bbtn{display:block;width:100%;text-align:left;background:var(--papel);border:2px solid var(--linea);border-left:10px solid var(--c,#c8281c);
+    border-radius:12px;padding:10px 12px;color:inherit;font-size:1rem;min-height:64px}
+  .bbtn:active{background:#f6ecd6}
+  .bbtn b{display:block;font-size:1.02rem;line-height:1.2;color:var(--tinta)}
+  .bbtn span{font-size:.8rem;color:var(--gris)}
+  .enruta{font-size:.85rem;color:var(--gris);margin:-6px 0 12px 20px}
+  .bbtn.on{background:#fff3cf;border-color:var(--mostaza)}
+  .bbtn.ancho{grid-column:1/-1;text-align:center;min-height:50px;border-left-width:2px;border-color:var(--vino)}
+  #mapa{height:420px;border:2px solid var(--linea);border-radius:14px;margin:6px 0 4px;z-index:0}
+  .nota-mapa{font-size:.8rem;color:var(--gris);text-align:center;margin:0 0 10px}
+  .zona{background:rgba(255,255,255,.88);border:1px solid #888;border-radius:4px;font-weight:700;font-size:10px;padding:0 3px;box-shadow:none}
+  .sin-etiquetas .zona{display:none}
+  .acciones.tres{grid-template-columns:1fr 1fr 1fr}
+  .vacio{text-align:center;color:var(--gris);padding:24px}
+  #mapaP{height:340px;border:2px solid var(--linea);border-radius:14px;margin:10px 0 4px;z-index:0}
+  .pin{background:var(--vino);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .pin.ok{background:var(--verde)}
+  .rdatos{display:flex;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--vino2);margin:6px 0}
+  .tramo{margin:2px 0 2px 20px;padding-left:18px;border-left:4px dotted var(--mostaza);color:var(--gris);font-size:.9rem;min-height:30px;display:flex;align-items:center}
+  .desc{margin:8px 0;font-size:1rem}
+  .menu .tile{position:relative;padding-right:56px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .asa{position:absolute;right:0;top:0;bottom:0;width:52px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#e0a39d;touch-action:none;cursor:grab}
+  .tile.arrastrando{opacity:.92;box-shadow:0 8px 22px rgba(0,0,0,.28);transform:scale(1.02);z-index:5;position:relative}
+  body.moviendo{overflow:hidden}
+  #inicio .hero{padding:10px 8px 0}
+  #inicio .hero h2{font-size:2.2rem}
+  #inicio .menu{gap:7px;margin-top:10px}
+  #inicio .menu .tile{min-height:0;padding:9px 56px 9px 14px;border-radius:12px;border-left-width:6px}
+  #inicio .menu .tile b{font-size:1.08rem;line-height:1.2}
+  #inicio .asa{width:46px;font-size:1.3rem}
+  #modalX{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.5);z-index:50;overflow:auto;padding:12px}
+  #modalX .form{background:#fff;border-radius:14px;padding:14px;max-width:480px;margin:16px auto}
+  .barraX{margin:10px 0}
+  .barraX .btn{width:100%}
+  .barraX.una{grid-template-columns:1fr}
+</style>
+</head>
+<body>
+
+<div id="inicio">
+  <header class="top" style="text-align:center"><div style="font-size:.9rem;opacity:.85">Guía de bolsillo</div></header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="hero">
+      <h2>Gijón</h2>
+    </div>
+    <div class="menu">
+      <button class="tile" id="abrirRutas">
+        <b>🍎 Rutas sidrerías</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirTapas">
+        <b>🥘 Platos típicos</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirMuseos">
+        <b>🖼️ Museos y salas</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirPaseos">
+        <b>🚶 Rutas andando</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirComer">
+        <b>⭐ Restaurantes</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirMonu">
+        <b>🏛️ Monumentos</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirCurio">
+        <b>🔎 Curiosidades</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+    </div>
+  </main>
+</div>
+
+<div id="rutas" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volver" aria-label="Volver">‹ Gijón</button>
+      <h1 id="tituloRutas">Rutas sidrerías</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="progreso" id="progresoTxt"></div>
+    <div class="barra"><i id="barra"></i></div>
+
+    <div id="vistaIndice">
+      <div class="indice" id="indice"></div>
+      <div id="mapa"></div>
+      <p class="nota-mapa">Zona aproximada. Toca la zona o un grupo de la lista para ver sus sidrerías. Los puntos blancos son lugares de referencia.</p>
+    </div>
+
+    <div id="vistaLista" class="hidden">
+      <div class="acciones" id="filtros">
+        <button class="btn" id="btnAnadir">➕ Añadir sidrería</button>
+        <button class="chip on" data-f="todas">Todas</button>
+        <button class="chip" data-f="pendientes">Pendientes</button>
+        <button class="chip" data-f="favoritas">⭐ Favoritas</button>
+      </div>
+      <div id="formAnadir" class="hidden"></div>
+      <div id="lista"></div>
+    </div>
+  </main>
+  <footer>Tiempos de paseo orientativos. Horarios, precios y cartas cambian: conviene llamar antes.</footer>
+</div>
+
+<div id="tapas" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverTapas" aria-label="Volver">‹ Gijón</button>
+      <h1>Platos típicos</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceT"></div>
+    <div class="acciones tres" id="filtrosT">
+      <button class="chip on" data-ft="todas">Todas</button>
+      <button class="chip" data-ft="pendientes">Pendientes</button>
+      <button class="chip" data-ft="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaT"></div>
+  </main>
+  <footer>Horarios y cartas cambian: conviene llamar antes.</footer>
+</div>
+
+<div id="paseos" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverPaseos" aria-label="Volver">‹ Gijón</button>
+      <h1 id="tituloPaseos">Rutas andando</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceP"></div>
+    <div id="barraPi"></div>
+    <div id="detalleP" class="hidden">
+      <div class="progreso" id="progP"></div>
+      <div class="barra"><i id="barraP"></i></div>
+      <div class="rdatos" id="datosP"></div>
+      <div id="introP" class="intro"></div>
+      <div id="mapaP"></div>
+      <p class="nota-mapa">Trayecto orientativo en línea recta entre paradas. Para el recorrido exacto por las calles usa el botón de abajo.</p>
+      <div class="botones"><a class="btn" id="irP" target="_blank" rel="noopener">🧭 Ruta a pie en Google Maps</a><button class="btn sec" id="otrasP">Otras rutas</button></div>
+      <div id="listaP"></div>
+      <div id="barraPd"></div>
+    </div>
+  </main>
+  <footer>Los enlaces llevan a webs de turismo y de museos. Horarios y precios cambian: confírmalos antes de ir.</footer>
+</div>
+
+<div id="comer" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverComer" aria-label="Volver">‹ Gijón</button>
+      <h1>Restaurantes</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceC"></div>
+    <div class="acciones tres" id="filtrosC">
+      <button class="chip on" data-fc="todas">Todas</button>
+      <button class="chip" data-fc="pendientes">Pendientes</button>
+      <button class="chip" data-fc="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaC"></div>
+  </main>
+  <footer>Distinciones según la Guía Michelin y los Soles Guía Repsol 2026; pueden haber cambiado, así que compruébalas en sus webs. Pulsa «Cómo llegar» para ver en Google Maps su puntuación y reseñas actuales. Precios y menús cambian: reserva con antelación y confírmalos antes.</footer>
+</div>
+
+<div id="museos" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverMuseos" aria-label="Volver">‹ Gijón</button>
+      <h1>Museos y salas</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceM"></div>
+    <div class="acciones tres" id="filtrosM">
+      <button class="chip on" data-fm="todas">Todas</button>
+      <button class="chip" data-fm="pendientes">Pendientes</button>
+      <button class="chip" data-fm="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaM"></div>
+  </main>
+  <footer>Horarios, precios y exposiciones cambian: confírmalos en la web oficial antes de ir.</footer>
+</div>
+
+<div id="monu" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volver-monu" aria-label="Volver">‹ Gijón</button>
+      <h1>Monumentos</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indice-monu"></div>
+    <div class="acciones tres" id="filtros-monu">
+      <button class="chip on" data-fx="monu|todas">Todas</button>
+      <button class="chip" data-fx="monu|pendientes">Pendientes</button>
+      <button class="chip" data-fx="monu|favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="lista-monu"></div>
+  </main>
+  <footer>Horarios, precios y accesos cambian: confírmalos en la web oficial antes de ir.</footer>
+</div>
+
+<div id="curio" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volver-curio" aria-label="Volver">‹ Gijón</button>
+      <h1>Curiosidades</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indice-curio"></div>
+    <div class="acciones tres" id="filtros-curio">
+      <button class="chip on" data-fx="curio|todas">Todas</button>
+      <button class="chip" data-fx="curio|pendientes">Pendientes</button>
+      <button class="chip" data-fx="curio|favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="lista-curio"></div>
+  </main>
+  <footer>Dato curioso o leyenda popular: comprueba horarios y visitas antes de ir.</footer>
+</div>
+
+<div id="modalX" class="hidden"></div>
+
+<script src="leaflet.js"></script>
+<script>
+/* ---------- Datos ---------- */
+var BARRIOS = [
+  {id:"playa", corto:"San Lorenzo · La Arena", nombre:"San Lorenzo, Cabrales y La Arena", sub:"Alrededor de la playa y del paseo del Muro"},
+  {id:"ciudad", corto:"Resto de la ciudad", nombre:"Resto de la ciudad", sub:"Centro y otros barrios: confírmalo en Maps"},
+  {id:"afueras", corto:"Llagares y campo", nombre:"Llagares y sidrerías de campo", sub:"Se hace aparte, en coche o en bus"}
+];
+
+var TABERNAS = [
+ {id:"roman", barrio:"playa", nombre:"Sidrería Román", anio:"Referente de siempre",
+  dir:"Calle Marqués de Casa Valdés, 6", tel:"",
+  tipo:"Sidrería y marisquería",
+  tapa:"Fabada o pote asturiano",
+  det:"Junto al paseo marítimo. Buen pescado y marisco, y platos de cuchara para acompañar la sidra.",
+  tambien:["Cebollas rellenas","Callos","Bocartes","Croquetas","Pastel de cabracho"],
+  curio:"La sigue llevando Román, un antiguo pescador que se pasó al otro lado de la barra.",
+  aviso:""},
+ {id:"carmen", barrio:"playa", nombre:"Casa Carmen", anio:"",
+  dir:"Calle Doctor Aquilino Hurlé, 30", tel:"985 33 44 15",
+  tipo:"Sidrería y comida asturiana",
+  tapa:"Cachopo",
+  det:"Está pegada a la playa de San Lorenzo. Cocina asturiana de siempre a precio moderado.",
+  tambien:["Fabada","Menú Puxa Asturies","Tortos","Mejillones","Cazuelas de huevos rotos"],
+  curio:"", aviso:""},
+ {id:"ataulfo", web:"https://www.casaataulfo.com", barrio:"playa", nombre:"Casa Ataúlfo", anio:"Sidrería de Asturias",
+  dir:"Calle Cabrales, 29", tel:"985 340 787",
+  tipo:"Sidrería, restaurante y marisquería",
+  tapa:"Marisco y pescado del Cantábrico",
+  det:"Está en la marca «Sidrerías de Asturias» y se la describe como uno de los templos del producto de Gijón. Erizos, cigalas y bugre, y pescados a la espalda.",
+  tambien:["Oricios","Cigalas","Bugre","Pescados a la espalda"],
+  curio:"Calle Cabrales es una de las zonas clásicas para ir de sidrerías.",
+  aviso:"Es de las más caras de esta lista. Conviene reservar."},
+ {id:"fueya", barrio:"playa", nombre:"La Fueya de Tomás", anio:"",
+  dir:"Calle Marqués de Urquijo, 12", tel:"984 18 42 94",
+  tipo:"Sidrería de barrio",
+  tapa:"Fabes con almejas",
+  det:"En el barrio de La Arena. No tiene décadas de vida, pero se ha ganado un hueco entre los gijoneses.",
+  tambien:["Fabada","Pescado del día"],
+  curio:"Entre semana tiene un menú del día muy competitivo.",
+  aviso:""},
+
+ {id:"rias", barrio:"ciudad", nombre:"Las Rías (Las Rías Bajas)", anio:"",
+  dir:"Calle Poeta Alfonso Camín, 10", tel:"985 14 91 94",
+  tipo:"Sidrería con buena carta de vinos",
+  tapa:"Croquetas y marisco a la plancha",
+  det:"Conocida por su carta de vinos, además de la sidra. Cuenta con croquetas, mariscos a la plancha y embutidos.",
+  tambien:["Embutidos","Mariscos a la plancha"],
+  curio:"", aviso:""},
+ {id:"cartero", barrio:"ciudad", nombre:"Casa El Cartero", anio:"Negocio centenario",
+  dir:"Calle Cienfuegos, 30", tel:"",
+  tipo:"Sidrería y marisquería",
+  tapa:"Oricios y marisco",
+  det:"Buen pescado y marisco y cucharas asequibles.",
+  tambien:["Pescado fresco","Platos de cuchara"],
+  curio:"Creció de la mano de Orlando Valledor; hoy la llevan Sonia Gallego y Marino Vigón.",
+  aviso:""},
+ {id:"iberica", barrio:"ciudad", nombre:"Sidrería Nueva Ibérica", anio:"",
+  dir:"Calle Aguado, 38", tel:"",
+  tipo:"Sidrería",
+  tapa:"Tartas Charlota y Gijonesa",
+  det:"Conocida por sus tartas de la tierra.",
+  tambien:[], curio:"", aviso:""},
+ {id:"rioastur", barrio:"ciudad", nombre:"Sidrería Río Astur", anio:"Casi 40 años",
+  dir:"Calle Río de Oro, 3 (Centro Comercial Los Fresnos)", tel:"",
+  tipo:"Sidrería con cetárea propia",
+  tapa:"Cachopo o fabada",
+  det:"Premiada en 2021 por su cachopo y en 2022 por su fabada. También parrilla de carnes. Precios comedidos.",
+  tambien:["Carnes a la parrilla","Marisco de su cetárea"],
+  curio:"", aviso:""},
+ {id:"chaflan", barrio:"ciudad", nombre:"Sidrería El Chaflán", anio:"Más de 60 años",
+  dir:"Avenida Manuel Llaneza, 63", tel:"",
+  tipo:"Sidrería",
+  tapa:"Fritos de pixín",
+  det:"Cocina sencilla y muy asequible. La lleva ahora Loreto García.",
+  tambien:["Bocarte a la plancha","Merluza rebozada","Callos"],
+  curio:"", aviso:""},
+ {id:"montera", barrio:"ciudad", nombre:"Sidrería La Montera Picona", anio:"Sidrerías de Asturias",
+  dir:"Calle Saavedra, 3", tel:"984 19 02 37",
+  tipo:"Sidrería",
+  tapa:"",
+  det:"Figura en el listado oficial de «Sidrerías de Asturias».",
+  tambien:[], curio:"",
+  aviso:"No tengo datos de su carta. Llama antes de ir."},
+ {id:"requexu", barrio:"ciudad", nombre:"Sidrería Restaurante El Requexu", anio:"Sidrerías de Asturias",
+  dir:"Avenida de la Costa, 30", tel:"984 39 55 20",
+  tipo:"Sidrería y restaurante",
+  tapa:"",
+  det:"Figura en el listado oficial de «Sidrerías de Asturias».",
+  tambien:[], curio:"",
+  aviso:"No tengo datos de su carta. Llama antes de ir."},
+
+ {id:"ferino", barrio:"afueras", nombre:"Casa Ferino", anio:"Varias generaciones",
+  dir:"Carretera de la Carbonera, 78A", tel:"",
+  tipo:"Comida asturiana de siempre",
+  tapa:"Platos clásicos asturianos",
+  det:"Pasado Pumarín. Con clientela local y precios moderados.",
+  tambien:[], curio:"La llevan los Costales, de generación en generación.",
+  aviso:"Queda fuera del centro: mejor en coche o en bus."},
+ {id:"trabanco", barrio:"afueras", nombre:"Casa Trabanco (llagar y sidrería)", anio:"Llagar",
+  dir:"Carretera de Lavandera, 3255", tel:"",
+  tipo:"Llagar con sidrería",
+  tapa:"Chuletón de buey y bacalao a la sidra",
+  det:"Una de las sidrerías emblemáticas de Gijón, en Lavandera. Se puede ver cómo se elabora la sidra.",
+  tambien:["Croquetas de cabrales"],
+  curio:"Está en la marca «Sidrerías de Asturias».",
+  aviso:"Queda fuera del centro: mejor en coche o en bus."},
+ {id:"bernueces", barrio:"afueras", nombre:"Llagar de Bernueces", anio:"Desde 1881",
+  dir:"Camín de la Nisal, 1104", tel:"",
+  tipo:"Llagar",
+  tapa:"",
+  det:"Fundado en 1881: el llagar más antiguo de Gijón.",
+  tambien:[], curio:"",
+  aviso:"No tengo datos de visitas ni de horarios. Pregunta antes."},
+ {id:"segundo", barrio:"afueras", nombre:"Casa Segundo", anio:"Cuatro generaciones",
+  dir:"Camino de las Quintas, 231 (Cabueñes)", tel:"",
+  tipo:"Restaurante con sidra natural de la casa",
+  tapa:"Fabada o pote asturiano",
+  det:"Abrió como restaurante en los años ochenta. Sirve sidra natural de la casa.",
+  tambien:["Cabritu guisau","Hígado","Tortilla","Rollo de bonito","Arroz con leche"],
+  curio:"", aviso:"Queda fuera del centro: mejor en coche o en bus."}
+];
+
+
+/* ---------- Platos típicos ---------- */
+var TAPAS_GRUPOS = [
+  {id:"cachopo", nombre:"Cachopo"},
+  {id:"fabada", nombre:"Fabada y fabes"},
+  {id:"cuchara", nombre:"Pote y platos de cuchara"},
+  {id:"pixin", nombre:"Pixín, bocartes y fritos"},
+  {id:"marisco", nombre:"Pescados y mariscos"},
+  {id:"arroces", nombre:"Arroces"},
+  {id:"dulces", nombre:"Dulces, tartas y helados"},
+  {id:"cafes", nombre:"Desayunos y cafés históricos"}
+];
+/* Sidrerías de la ruta que también salen aquí (siguen en Rutas sidrerías) */
+var TAPAS_REFS = {
+  cachopo:["rioastur","carmen"],
+  fabada:["roman","rioastur","fueya","segundo"],
+  cuchara:["roman","cartero","segundo"],
+  pixin:["chaflan"],
+  marisco:["ataulfo","cartero","roman"],
+  dulces:["iberica"]
+};
+function itemsGrupo(gid){
+  var l = vivos("tapas").filter(function(t){return t.grupo===gid;}).map(function(t){return {t:t, ref:false};});
+  (TAPAS_REFS[gid]||[]).forEach(function(id){
+    var t = TABERNAS.filter(function(x){return x.id===id;})[0];
+    if(t && !OCULTOS[id]) l.push({t:t, ref:true});
+  });
+  return l;
+}
+var TAPAS = [
+ {id:"t-vinao-cachopo", grupo:"cachopo", nombre:"Viñao (Lagar Viñao)", anio:"Llagar del siglo XIX", tipo:"Llagar y restaurante",
+  dir:"Camino de Viñao, 96", tapa:"Cachopo",
+  det:"Restaurante desde 1983 en un llagar de finales del siglo XIX. Con terraza y aparcamiento.",
+  tambien:["Fabada","Chipirones","Bonito","Pimientos rellenos"],
+  aviso:"Está a las afueras de Gijón."},
+ {id:"t-zascandil-fabes", grupo:"fabada", nombre:"Zascandil", anio:"", tipo:"Restaurante del centro",
+  dir:"Calle Cervantes, 9", tapa:"Fabes con almejas",
+  det:"Precios correctos. También fabada, chipirones en su tinta y gambas a la gabardina.",
+  tambien:["Fabada","Chipirones en su tinta","Arroces por encargo"]},
+ {id:"t-recetario-callos", grupo:"cuchara", nombre:"El Recetario de Álex Sampedro", anio:"Bib Gourmand", tipo:"Restaurante de mercado",
+  dir:"Calle Trinidad, 1", tapa:"Callos «El Recetario»",
+  det:"Cocina tradicional actualizada, con guisos largos. Se puede pedir media ración para probar varios platos.",
+  tambien:["Pizza de foie","Albóndigas de merluza en salsa de gambas"],
+  aviso:"Según Michelin cierra martes y miércoles. Confírmalo antes."},
+ {id:"t-zamorana-pixin", grupo:"pixin", nombre:"La Zamorana", anio:"Mediados del siglo XX", tipo:"Restaurante",
+  dir:"Avenida Hermanos Felgueroso, 38", tapa:"Fritos de pixín",
+  det:"Sus fritos de pixín se citan como posiblemente los mejores de Gijón.",
+  tambien:["Pastel de centollo","Virrey","Crema de nécoras","Sopa de marisco","Verdinas"]},
+ {id:"t-sancho-pixin", grupo:"pixin", nombre:"Mesón Sancho", anio:"Finales de los años 60", tipo:"Mesón",
+  dir:"Calle Begoña, 18", tapa:"Pixín a la espalda",
+  det:"Precios medidos. También rubiel a la espalda, parrilla y mollejas.",
+  tambien:["Rubiel a la espalda","Mollejas","Carnes a la parrilla"]},
+ {id:"t-zabala-marisco", grupo:"marisco", nombre:"Antiguo Zabala", anio:"De toda la vida", tipo:"Restaurante de Cimadevilla",
+  dir:"Calle Vizconde de Campo Grande, 2", tapa:"Ventresca de bonito a la brasa",
+  det:"Con precios ajustados. Hay que reservar.",
+  tambien:["Boquerones marinados","Centollo gratinado","Arroces"]},
+ {id:"t-planeta", grupo:"marisco", nombre:"El Planeta", anio:"El restaurante más antiguo de Gijón", tipo:"Restaurante con terraza",
+  dir:"Calle Tránsito de las Ballenas, 4 (Cuesta del Cholo)", tapa:"Parrochas y chipirones de potera",
+  det:"Está en Cimadevilla, en la Cuesta del Cholo, con vistas desde la terraza.",
+  tambien:["Ventresca de bonito","Centollo","Bugre"],
+  aviso:"Reserva los fines de semana."},
+ {id:"t-pondala-arroz", grupo:"arroces", nombre:"La Pondala", anio:"Desde 1891", tipo:"Restaurante histórico",
+  dir:"Avenida de Dionisio Cifuentes, 58", tapa:"Arroz con pollo",
+  det:"Arroces con almejas o con bugre y roast beef.",
+  tambien:["Arroz con almejas","Arroz con bugre","Roast beef"],
+  curio:"De esta casa sale la tarta que dio origen a la «gijonesa»."},
+ {id:"t-gloria-arroz", grupo:"arroces", nombre:"Gloria", anio:"Familia Manzano", tipo:"Gastrobar",
+  dir:"Plaza Florencio Rodríguez, 3", tapa:"Arroz con pitu de caleya",
+  det:"Es la cocina de Esther y Nacho Manzano, de Casa Marcial, inspirada en su abuela Gloria. Menos de 35 € por persona según Guía Repsol.",
+  tambien:["Croquetas","Revuelto sobre torto de maíz","Tarta de queso"]},
+ {id:"t-playa-dulces", grupo:"dulces", nombre:"Confitería La Playa", anio:"Desde 1921", tipo:"Confitería",
+  dir:"Calle Corrida, 61", tapa:"Princesitas",
+  det:"Una de las confiterías históricas de Gijón."},
+ {id:"t-arguelles", grupo:"dulces", nombre:"Argüelles Chocolatier", anio:"Desde 1912", tipo:"Chocolatería y pastelería",
+  dir:"Calle Celestino Junquera, 4", tapa:"Tarta Bartolo",
+  det:"Cuarta generación, con raíces en Laviana. También chocolates, helados y panettone.",
+  tambien:["Chocolates","Helado","Panettone"]},
+ {id:"t-fe", grupo:"dulces", nombre:"Confitería La Fe", anio:"Desde 1938", tipo:"Confitería",
+  dir:"Calle del Periodista Adeflor, 3", tapa:"Milhojas",
+  det:"Hojaldres y pastas de té.",
+  tambien:["Hojaldres","Pastas de té"]},
+ {id:"t-ibense", grupo:"dulces", nombre:"La Ibense", anio:"Desde 1934", tipo:"Pastelería",
+  dir:"Calle Emilio Tuya, 54", tapa:"Bombón de nata",
+  det:"Fundada por Vicente Guillem."},
+ {id:"t-islandia", grupo:"dulces", nombre:"Heladería Islandia", anio:"Desde 1958", tipo:"Heladería",
+  dir:"Calle San Antonio, 4", tapa:"Helados de sabores asturianos",
+  det:"Fundada por Francisco Noval; hoy la lleva la tercera generación. Hace helados con sabores como fabada, oricios, cabrales, sidra y arroz con leche.",
+  tambien:["Sidra","Arroz con leche","Cabrales"]},
+ {id:"t-dindurra", grupo:"cafes", nombre:"Café Dindurra", anio:"", tipo:"Café histórico",
+  dir:"Paseo de Begoña, 11", tapa:"Desayuno junto al Teatro Jovellanos",
+  det:"Café histórico con interior art déco, al lado del teatro."},
+ {id:"t-camin", grupo:"cafes", nombre:"Café Camín", anio:"", tipo:"Negocio familiar",
+  dir:"Paseo de Begoña, 28", tapa:"Churro con chocolate",
+  det:"Negocio familiar del Paseo de Begoña."},
+ {id:"t-cafeton", grupo:"cafes", nombre:"Cafetón", anio:"De 1904", tipo:"Café",
+  dir:"Calle Ruiz Gómez, 1 (Plazuela San Miguel)", tapa:"Pinchos del día",
+  det:"Los pinchos se hacen cada mañana. Renació en 2016."},
+ {id:"t-central", grupo:"cafes", nombre:"Café Central", anio:"Desde 1990", tipo:"Café",
+  dir:"Calle Marqués de Casa Valdés, 27", tapa:"Café",
+  det:"Con aire de café de mediados del siglo pasado."},
+ {id:"t-primero", grupo:"cafes", nombre:"Primero Café", anio:"Desde 2016", tipo:"Café",
+  dir:"Calle Celestino Junquera, 17", tapa:"Tortilla de patatas y pinchos",
+  det:"También bizcocho casero."}
+];
+var filtroT = "todas", grupoT = "todos", seccion = "inicio";
+
+/* ---------- Museos y salas ---------- */
+var MUSEOS_GRUPOS = [
+  {id:"cima", nombre:"Cimadevilla y casco antiguo"},
+  {id:"centro", nombre:"Centro, puerto y Poniente"},
+  {id:"este", nombre:"Este: Somió y alrededores"},
+  {id:"afueras", nombre:"Afueras: Laboral y arqueología"}
+];
+var MUSEOS = [
+ {id:"m-termas", grupo:"cima", nombre:"Termas romanas de Campo Valdés", tipo:"Museo de sitio romano", etq:"Qué ver",
+  tapa:"Los baños romanos con sus sistemas de calefacción",
+  det:"Se descubrieron en 1903 y se abren al público desde 1965. El museo explica la cultura de los baños romanos, sus técnicas de construcción, el hipocausto y las pinturas murales. En 2023 fue el museo más visitado de Gijón, con 113.004 visitantes.",
+  dir:"Campo Valdés (frente a la iglesia de San Pedro)", tel:"985 185 151", web:"https://museos.gijon.es",
+  aviso:"No he podido comprobar precio ni horario: mira la web municipal o llama."},
+ {id:"m-jovellanos", grupo:"cima", nombre:"Museo Casa Natal de Jovellanos", tipo:"Casa-palacio, museo municipal", etq:"Qué ver",
+  tapa:"La casa donde nació Jovellanos",
+  det:"Casa-palacio de los siglos XIV al XVI en la que nació el ilustrado Gaspar Melchor de Jovellanos.",
+  dir:"Plaza de Jovellanos",
+  horario:"Martes a viernes 9:30–14:00 y 17:00–19:30; sábados, domingos y festivos 10:00–14:00 y 17:00–19:30. Cierra los lunes.",
+  gratis:"Entrada gratuita", web:"https://museos.gijon.es"},
+ {id:"m-barjola", grupo:"cima", nombre:"Museo Barjola", tipo:"Museo de arte", etq:"Qué ver",
+  tapa:"Arte en pleno casco antiguo",
+  det:"Museo en la calle Trinidad, a pocos pasos de la Plaza Mayor.",
+  dir:"Calle Trinidad, 17",
+  horario:"Martes a sábado 11:30–13:30 y 17:00–20:00; domingos y festivos 12:00–14:00. Cierra los lunes.",
+  gratis:"Entrada gratuita"},
+ {id:"m-revillagigedo", grupo:"cima", nombre:"Palacio de Revillagigedo", tipo:"Palacio y centro de exposiciones", etq:"Qué ver",
+  tapa:"Palacio junto a la colegiata de San Juan Bautista",
+  det:"Palacio de Cimadevilla, sede de exposiciones de la Fundación CajAstur, unido a la colegiata de San Juan Bautista.",
+  dir:"Plaza del Marqués, 2",
+  aviso:"No he podido comprobar horario ni entrada: confírmalo antes de ir."},
+ {id:"m-ciudadela", grupo:"centro", nombre:"Museo de la Ciudadela de Celestino Solar", tipo:"Museo municipal", etq:"Qué ver",
+  tapa:"Una ciudadela de 1877",
+  det:"Forma parte de la red municipal de museos de Gijón. Se construyó en 1877.",
+  dir:"Calle Capua, 15", web:"https://museos.gijon.es",
+  aviso:"No he podido comprobar horario ni precio."},
+ {id:"m-pinole", grupo:"centro", nombre:"Museo Nicanor Piñole", tipo:"Museo monográfico", etq:"Qué ver",
+  tapa:"La obra del pintor gijonés Nicanor Piñole",
+  det:"Museo monográfico en el antiguo Asilo Pola, del siglo XX.",
+  dir:"Plaza de Europa, 28", gratis:"Entrada gratuita", web:"https://museos.gijon.es",
+  aviso:"No he podido comprobar el horario."},
+ {id:"m-ferrocarril", grupo:"centro", nombre:"Museo del Ferrocarril de Asturias", tipo:"Museo del tren", etq:"Qué ver",
+  tapa:"Trenes y material ferroviario",
+  det:"Instalado en la antigua estación del Norte, junto a la playa de Poniente.",
+  dir:"Plaza de la Estación del Norte", gratis:"Entrada gratuita", web:"https://museos.gijon.es",
+  aviso:"No he podido comprobar el horario."},
+ {id:"m-acuario", grupo:"centro", nombre:"Acuario de Gijón (Bioparc)", tipo:"Acuario", etq:"Qué ver",
+  tapa:"Fauna marina del Cantábrico",
+  det:"Está en la playa de Poniente. También alberga el restaurante Kraken, citado por Guía Repsol.",
+  dir:"Playa de Poniente",
+  aviso:"No he podido comprobar horario ni precio."},
+ {id:"m-pueblo", grupo:"este", nombre:"Museo del Pueblo de Asturias", tipo:"Museo etnográfico", etq:"Qué ver",
+  tapa:"La vida tradicional asturiana",
+  det:"Museo municipal con visitas guiadas en fechas señaladas.",
+  dir:"Paseo del Doctor Fleming, 877",
+  horario:"Octubre a marzo: martes a viernes 9:30–18:30; sábados, domingos y festivos 10:00–18:30. Abril a septiembre: martes a viernes 10:00–19:00; sábados, domingos y festivos 10:30–19:00. Cierra los lunes y algunos festivos.",
+  gratis:"Entrada gratuita", web:"https://museos.gijon.es"},
+ {id:"m-evaristo", grupo:"este", nombre:"Museo Evaristo Valle", tipo:"Museo de arte", etq:"Qué ver",
+  tapa:"La obra del pintor Evaristo Valle",
+  det:"Fundación museo en Somió.",
+  dir:"Camino de Cabueñes, 261 (Somió)", precio:"Entrada general 5 €",
+  aviso:"No he podido comprobar el horario."},
+ {id:"m-laboral", grupo:"afueras", nombre:"Laboral Ciudad de la Cultura", tipo:"Centro de arte y edificio histórico", etq:"Qué ver",
+  tapa:"El gran edificio de la antigua Universidad Laboral",
+  det:"Complejo cultural en la antigua Universidad Laboral. Muy cerca está el Jardín Botánico Atlántico.",
+  dir:"Calle Luis Moya Blanco, 261", web:"https://laboralcentrodearte.org/es/",
+  aviso:"No he podido comprobar horarios ni precios."},
+ {id:"m-campa", grupo:"afueras", nombre:"Parque Arqueológico-Natural de la Campa Torres", tipo:"Castro y museo", etq:"Qué ver",
+  tapa:"Castro junto al mar y faro de 1923",
+  det:"Parque de 50.000 m² junto a la costa, en el cabo Torres. Del castro parte un paseo de unos 1,5 km hasta el faro.",
+  dir:"Cabo Torres, 3834", tel:"985 185 234",
+  horario:"Abril a septiembre: martes a domingo y festivos 10:30–14:00. Del 15 de junio al 31 de agosto: de 10:30 a 19:00.",
+  gratis:"Entrada gratuita", web:"https://www.turismoasturias.es/descubre/cultura/museos-y-espacios-culturales/castros-y-espacios-arqueologicos/parque-arqueologico-natural-de-la-campa-torres",
+  aviso:"Los horarios cambian por temporada: confírmalos antes de ir."},
+ {id:"m-veranes", grupo:"afueras", nombre:"Museo de la Villa Romana de Veranes", tipo:"Museo de sitio romano", etq:"Qué ver",
+  tapa:"Una gran villa romana de una hectárea",
+  det:"Abrió en 2007. Está a unos 12 km de Gijón, cerca de Cenero, y es la menos conocida de los museos arqueológicos.",
+  dir:"Veranes, L'Abadía Cenero", tel:"985 185 129", web:"https://asturias.com/villa-romana-de-veranes-gijon/",
+  aviso:"Queda lejos del centro: mejor en coche. Confirma horarios."}
+];
+var filtroM = "todas", grupoM = "todos";
+
+/* ---------- Rutas andando ---------- */
+var PASEOS = [
+ {id:"cima", color:"#c8281c", nombre:"Cimadevilla y el cerro de Santa Catalina", corto:"Cimadevilla",
+  intro:"El casco antiguo de Gijón, donde los romanos fundaron Gigia: plazas, palacios, las termas y el Elogio del Horizonte.",
+  paradas:[
+   {n:"Plaza Mayor", c:[43.54508,-5.66223], d:"Plaza porticada que une Cimadevilla con el resto de la ciudad. La Casa Consistorial es del siglo XIX.", u:"https://www.turismoasturias.es/es/-/blogs/las-10-mejores-cosas-que-ver-y-hacer-en-gijon"},
+   {n:"Museo Barjola", c:[43.544236,-5.663748], d:"Museo de arte en la calle Trinidad, 17. Entrada gratuita; cierra los lunes.", u:"https://museos.gijon.es"},
+   {n:"Museo Casa Natal de Jovellanos", c:[43.545866,-5.662634], d:"Casa-palacio de los siglos XIV al XVI donde nació Jovellanos. Entrada gratuita; cierra los lunes.", u:"https://museos.gijon.es"},
+   {n:"Palacio de Revillagigedo", c:[43.5454,-5.6636], d:"Palacio de la Plaza del Marqués, junto a la colegiata de San Juan Bautista.", u:""},
+   {n:"Elogio del Horizonte", c:[43.54917,-5.66306], d:"Escultura de Chillida en lo alto del cerro de Santa Catalina, inaugurada en 1990: 10 m de altura y unas 500 toneladas de hormigón.", u:"https://asturias.com/elogio-del-horizonte-de-chillida/"},
+   {n:"Iglesia de San Pedro", c:null, d:"Iglesia historicista inspirada en el románico y el prerrománico asturiano, levantada entre 1945 y 1955 en Campo Valdés, al pie de Cimadevilla.", u:""},
+   {n:"Termas romanas de Campo Valdés", c:[43.54545,-5.66125], d:"Baños romanos descubiertos en 1903, abiertos al público desde 1965.", u:"https://asturias.com/los-yacimientos-romanos-de-gijon/"},
+   {n:"Estatua de Augusto", c:[43.54572,-5.66197], d:"El emperador Octavio Augusto vigila el extremo occidental de la playa de San Lorenzo.", u:"https://asturias.com/los-yacimientos-romanos-de-gijon/"}
+  ]},
+ {id:"playa", color:"#1f5fa8", nombre:"San Lorenzo, Ciudadela y Begoña", corto:"San Lorenzo y Begoña",
+  intro:"De la playa de San Lorenzo al Paseo de Begoña, con la Ciudadela, el Teatro Jovellanos y el museo de Piñole.",
+  paradas:[
+   {n:"Playa de San Lorenzo", c:null, d:"La gran playa urbana de Gijón, con su paseo del Muro. Empieza junto a Cimadevilla.", u:""},
+   {n:"Ciudadela de Celestino Solar", c:[43.541035,-5.658411], d:"Ciudadela de 1877 convertida en museo municipal, en la calle Capua, 15.", u:"https://museos.gijon.es"},
+   {n:"Teatro Jovellanos", c:[43.5394,-5.6612], d:"Teatro del siglo XIX en el Paseo de Begoña, 11. A su lado está el histórico Café Dindurra.", u:""},
+   {n:"Génesis (Paseo de Begoña)", c:null, d:"Escultura de Joaquín Rubio Camín en el Paseo de Begoña.", u:""},
+   {n:"Museo Nicanor Piñole", c:[43.538115,-5.664027], d:"Museo monográfico en el antiguo Asilo Pola, en la Plaza de Europa, 28. Entrada gratuita.", u:"https://museos.gijon.es"}
+  ]},
+ {id:"poniente", color:"#2f6b3f", nombre:"Puerto, estación del Norte y Poniente", corto:"Poniente",
+  intro:"Del centro histórico a la zona de Poniente, con el museo del tren y el acuario.",
+  paradas:[
+   {n:"Plaza Mayor", c:[43.54508,-5.66223], d:"Punto de partida, en el centro.", u:""},
+   {n:"Puerto deportivo", c:null, d:"Junto a él está el restaurante Auga, con estrella Michelin y 2 Soles Repsol.", u:""},
+   {n:"Museo del Ferrocarril de Asturias", c:[43.5409,-5.6729], d:"En la antigua estación del Norte. Entrada gratuita.", u:"https://museos.gijon.es"},
+   {n:"Acuario de Gijón", c:[43.5422,-5.6765], d:"En la playa de Poniente.", u:""},
+   {n:"Playa de Poniente", c:null, d:"Playa del oeste de la ciudad, junto al acuario.", u:""}
+  ]},
+ {id:"este", color:"#8a3fa8", nombre:"Este: Museo del Pueblo, Somió y Laboral", corto:"Este y Laboral",
+  intro:"Una ruta larga hacia el este y el sur: mejor combinar bus o coche entre algunas paradas.",
+  paradas:[
+   {n:"Museo del Pueblo de Asturias", c:[43.537095,-5.634525], d:"Museo etnográfico, en el Paseo del Doctor Fleming. Entrada gratuita; cierra los lunes.", u:"https://museos.gijon.es"},
+   {n:"Museo Evaristo Valle", c:[43.53363,-5.61769], d:"Museo de arte en Somió (Camino de Cabueñes, 261). Entrada general, 5 €.", u:""},
+   {n:"Laboral Ciudad de la Cultura", c:[43.5245,-5.6150], d:"El gran complejo de la antigua Universidad Laboral, convertido en centro cultural.", u:"https://laboralcentrodearte.org/es/"},
+   {n:"Jardín Botánico Atlántico", c:[43.5215,-5.6158], d:"Jardín junto a Laboral. Entrada: adulto 2,90 €; mayores de 65, 1,80 €.", u:""}
+  ]},
+ {id:"campa", color:"#d9661b", nombre:"Campa Torres y el cabo", corto:"Campa Torres",
+  intro:"Salida corta hacia el oeste para ver el castro junto al mar y el faro. Mejor en coche o en autobús.",
+  paradas:[
+   {n:"Parque Arqueológico de la Campa Torres", c:[43.56912,-5.70399], d:"Castro y museo de sitio en un parque de 50.000 m². Gratis. Del castro sale un paseo de unos 1,5 km hasta el faro de 1923.", u:"https://www.turismoasturias.es/descubre/cultura/museos-y-espacios-culturales/castros-y-espacios-arqueologicos/parque-arqueologico-natural-de-la-campa-torres"}
+  ]}
+];
+var rutaP = null, mapaP = null, capaP = null;
+
+/* ---------- Monumentos y Curiosidades ---------- */
+var MONU_GRUPOS = [
+ {id:"cima", nombre:"Cimadevilla y el cerro"},
+ {id:"centro", nombre:"Centro y Paseo de Begoña"},
+ {id:"fuera", nombre:"Jardines y afueras"}
+];
+var MONU = [
+ {id:"mo-elogio", grupo:"cima", nombre:"Elogio del Horizonte", tipo:"Escultura de Eduardo Chillida (1990)", dir:"Cerro de Santa Catalina", etq:"Qué ver", tapa:"10 m de altura y 500 toneladas de hormigón armado", det:"Hecha en el propio cerro, a partir de dos pilares que sostienen una elipse abierta. Es el símbolo turístico de la ciudad.", web:"https://asturias.com/elogio-del-horizonte-de-chillida/"},
+ {id:"mo-cerro", grupo:"cima", nombre:"Cerro de Santa Catalina", tipo:"Colina histórica y parque", dir:"Cimadevilla", etq:"Qué ver", tapa:"Vistas de la bahía, restos de muralla y búnkeres", det:"Es el embrión de la ciudad: allí se asentaron los romanos y fundaron Gigia. Además del Elogio, está la escultura «Nordeste», de Joaquín Vaquero Turcios."},
+ {id:"mo-sanpedro", grupo:"cima", nombre:"Iglesia de San Pedro", tipo:"Iglesia historicista", dir:"Campo Valdés", etq:"Qué ver", tapa:"Románico y prerrománico asturiano reinterpretados", det:"Se construyó entre 1945 y 1955 donde había una iglesia del siglo XV destruida en la Guerra Civil. Está al pie de Cimadevilla, en un extremo de la playa de San Lorenzo."},
+ {id:"mo-plazamayor", grupo:"cima", nombre:"Plaza Mayor", tipo:"Plaza porticada del siglo XIX", dir:"Plaza Mayor", etq:"Qué ver", tapa:"Soportales y Casa Consistorial", det:"Se diseñó en 1852 y une Cimadevilla con el resto de la ciudad. Alrededor hay sidrerías, restaurantes y tiendas."},
+ {id:"mo-reloj", grupo:"cima", nombre:"Torre del Reloj", tipo:"Torre de 1572", dir:"Cimadevilla, junto a la Plaza de Jovellanos", etq:"Qué ver", tapa:"Torre sobre una torre romana; fue cárcel", det:"Se levantó en 1572 sobre una torre romana y fue sede del Ayuntamiento antes de la Casa Consistorial."},
+ {id:"mo-revillagigedo", grupo:"cima", nombre:"Palacio de Revillagigedo y colegiata de San Juan Bautista", tipo:"Palacio y colegiata", dir:"Plaza del Marqués, 2", etq:"Qué ver", tapa:"Palacio en el corazón de Cimadevilla", det:"Conjunto histórico de Cimadevilla; el palacio acoge exposiciones."},
+ {id:"mo-augusto", grupo:"cima", nombre:"Estatua de Augusto", tipo:"Escultura", dir:"Extremo occidental de la playa de San Lorenzo", etq:"Qué ver", tapa:"El primer emperador de Roma mirando al mar", det:"Recuerda el origen romano de Gijón."},
+ {id:"mo-muralla", grupo:"cima", nombre:"Centro de Interpretación de la Muralla Romana", tipo:"Centro de interpretación", dir:"Cimadevilla", etq:"Qué ver", tapa:"Muralla romana de Gijón", det:"Forma parte de los espacios de la red municipal.", web:"https://museos.gijon.es"},
+ {id:"mo-teatro", grupo:"centro", nombre:"Teatro Jovellanos", tipo:"Teatro del siglo XIX", dir:"Paseo de Begoña, 11", etq:"Qué ver", tapa:"El antiguo teatro Dindurra", det:"Teatro municipal junto al histórico Café Dindurra."},
+ {id:"mo-paquet", grupo:"centro", nombre:"Maison Paquet", tipo:"Palacio urbano", dir:"", mapq:"Maison Paquet Gijón", etq:"Qué ver", tapa:"Palacio de inspiración renacentista, del siglo XX", det:"Aparece en el plano turístico oficial entre los lugares de interés."},
+ {id:"mo-instituto", grupo:"centro", nombre:"Antiguo Instituto (Centro de Cultura)", tipo:"Antiguo Real Instituto Asturiano, siglo XVIII", dir:"Plaza del Instituto", etq:"Qué ver", tapa:"Biblioteca en un edificio del siglo XVIII", det:"Hoy es centro de cultura y biblioteca."},
+ {id:"mo-genesis", grupo:"centro", nombre:"Génesis", tipo:"Escultura de Joaquín Rubio Camín", dir:"Paseo de Begoña", etq:"Qué ver", tapa:"Escultura en el Paseo de Begoña", det:"Una de las esculturas del paseo."},
+ {id:"mo-laboral", grupo:"fuera", nombre:"Laboral Ciudad de la Cultura", tipo:"Edificio histórico y centro cultural", dir:"Calle Luis Moya Blanco, 261", etq:"Qué ver", tapa:"El gran edificio de la antigua Universidad Laboral", det:"Es uno de los edificios más grandes de la ciudad.", web:"https://laboralcentrodearte.org/es/"},
+ {id:"mo-botanico", grupo:"fuera", nombre:"Jardín Botánico Atlántico", tipo:"Jardín botánico", dir:"Avenida del Jardín Botánico, 2230", etq:"Qué ver", tapa:"Jardín junto a Laboral", det:"Entrada de adulto, 2,90 €; mayores de 65, 1,80 €.", precio:"Adulto 2,90 € · mayores de 65, 1,80 €"},
+ {id:"mo-campa", grupo:"fuera", nombre:"Castro de la Campa Torres", tipo:"Castro y faro", dir:"Cabo Torres", etq:"Qué ver", tapa:"Castro astur junto al mar y faro de 1923", det:"Parque arqueológico y natural de 50.000 m². Entrada gratuita.", gratis:"Entrada gratuita"}
+];
+var CURIO_GRUPOS = [
+ {id:"sidra", nombre:"El mundo de la sidra"},
+ {id:"historia", nombre:"Historia y rarezas"},
+ {id:"fiestas", nombre:"Citas del año"}
+];
+var CURIO = [
+ {id:"cu-chigre", grupo:"sidra", nombre:"La palabra «chigre»", tipo:"Dato", dir:"", etq:"El dato", tapa:"Nació en Gijón", det:"Los chigres son las sidrerías asturianas donde se escancia la sidra; la palabra surgió en esta ciudad."},
+ {id:"cu-botella", grupo:"sidra", nombre:"La primera botella de sidra", tipo:"Dato", dir:"El Natahoyo", etq:"El dato", tapa:"1827, en El Natahoyo", det:"En Gijón empezó a embotellarse la sidra de forma industrial. La botella verde de tres cuartos de litro llegó más tarde, en la década de 1880."},
+ {id:"cu-culin", grupo:"sidra", nombre:"El culín", tipo:"Costumbre", dir:"", etq:"El dato", tapa:"Unos 130 cc de sidra, para beber de un trago", det:"Se sirve con la botella en alto para que la sidra se airee antes de beberla."},
+ {id:"cu-llagar", grupo:"sidra", nombre:"Llagar más antiguo", tipo:"Dato", dir:"Camín de la Nisal, 1104", etq:"El dato", tapa:"Llagar de Bernueces, de 1881", det:"Es el más antiguo de los llagares de Gijón."},
+ {id:"cu-gijonesa", grupo:"historia", nombre:"La tarta «gijonesa»", tipo:"Dulce", dir:"Avenida de Dionisio Cifuentes, 58", etq:"Qué probar", tapa:"Nació en torno a La Pondala", det:"La Pondala, fundada en 1891, es la casa de la que sale la tarta que inspiró la «gijonesa»."},
+ {id:"cu-kingkong", grupo:"historia", nombre:"El váter de King Kong", tipo:"Apodo popular", dir:"Cerro de Santa Catalina", etq:"El dato", tapa:"Así llaman algunos al Elogio del Horizonte", det:"Es el mote con el que se conoce, con humor, a la escultura de Chillida."},
+ {id:"cu-gigia", grupo:"historia", nombre:"Gigia, la Gijón romana", tipo:"Historia", dir:"Cerro de Santa Catalina", etq:"El dato", tapa:"Los romanos fundaron aquí Gigia", det:"En el cerro de Santa Catalina se asentaron los romanos. Hoy se pueden ver las termas, la muralla y la villa de Veranes."},
+ {id:"cu-termas", grupo:"historia", nombre:"Las termas más visitadas", tipo:"Dato", dir:"Campo Valdés", etq:"El dato", tapa:"113.004 visitantes en 2023", det:"El museo de las termas fue el museo más visitado de la red municipal ese año."},
+ {id:"cu-carcel", grupo:"historia", nombre:"La Torre del Reloj, antigua cárcel", tipo:"Historia", dir:"Cimadevilla", etq:"El dato", tapa:"1572, sobre una torre romana", det:"Fue prisión y sede del Ayuntamiento hasta que se estrenó la Casa Consistorial, en 1865."},
+ {id:"cu-pelayo", grupo:"historia", nombre:"Don Pelayo en el escudo", tipo:"Heráldica", dir:"", etq:"El dato", tapa:"El escudo de Gijón lleva a Don Pelayo", det:"Aparece de pie sobre un montículo verde, con la Cruz de la Victoria. La bandera es blanca con borde rojo."},
+ {id:"cu-sidrafiesta", grupo:"fiestas", nombre:"Fiesta de la Sidra Natural", tipo:"Fiesta", dir:"", etq:"La cita", tapa:"Última semana de agosto", det:"La gran fiesta gijonesa de la sidra."},
+ {id:"cu-gijonsidra", grupo:"fiestas", nombre:"Gijón de Sidra", tipo:"Ruta gastronómica", dir:"", etq:"La cita", tapa:"Octubre, once días", det:"Decenas de sidrerías y llagares participan con sus cazuelas y su sidra. Hay un «Sidromapa» en la web oficial."},
+ {id:"cu-jueves", grupo:"fiestas", nombre:"Jueves de sidra", tipo:"Jornadas gastronómicas", dir:"", etq:"La cita", tapa:"Jornadas gastronómicas con sidra", det:"Figura en el programa de verano de Gijón (en 2026, del 6 al 11 de junio)."}
+];
+
+
+/* ---------- Restaurantes ---------- */
+var COMER_GRUPOS = [
+ {id:"estrella", nombre:"Michelin ★"},
+ {id:"bib", nombre:"Bib Gourmand y Soles"},
+ {id:"autor", nombre:"Cocina de autor"},
+ {id:"clasicos", nombre:"Clásicos de siempre"},
+ {id:"campo", nombre:"Llagar y campo"}
+];
+var COMER = [
+ {id:"r-auga", grupo:"estrella", nombre:"Auga", tipo:"Cocina asturiana de producto", etq:"Distinción",
+  tapa:"★ Michelin · ☀☀ Repsol", det:"Frente al puerto deportivo. Gonzalo Pañeda en cocina y Antonio Pérez en sala. Platos como el oricio con manzana deshidratada o la gamba al ajillo. Hay que reservar.", dir:"Calle Claudio Alvargonzález, s/n (puerto deportivo)", tel:"985 168 186", web:"http://www.restauranteauga.com", mapq:"Auga restaurante puerto deportivo Gijón"},
+ {id:"r-marcos", grupo:"estrella", nombre:"Marcos", tipo:"Menú degustación en barra", etq:"Distinción",
+  tapa:"★ Michelin", det:"Proyecto personal del chef Marcos Granda, con unos 12 comensales. Menús «Lo esencial» (comida) y «Una vuelta a lo esencial».", dir:"Calle Cabrales, 76", mapq:"Marcos restaurante Calle Cabrales 76 Gijón"},
+ {id:"r-farragua", grupo:"bib", nombre:"Farragua", tipo:"Cocina actual con menús degustación", etq:"Distinción",
+  tapa:"Bib Gourmand · ☀ Repsol", det:"Bistró a pocos metros de la Plaza Mayor y del puerto. Escabeches y menús Ansina, Mangurrino, Dejalamío y El Miajón. Del chef Ricardo Fernández Señorán.", dir:"Calle Contracay, 3", mapq:"Farragua restaurante Contracay 3 Gijón"},
+ {id:"r-recetario", grupo:"bib", nombre:"El Recetario de Álex Sampedro", tipo:"Restaurante urbano de mercado", etq:"Distinción",
+  tapa:"Bib Gourmand", det:"A la entrada de Cimadevilla. Pizza de foie, albóndigas de merluza en salsa de gambas y callos de la casa. Barra a la entrada y comedor en el sótano.", dir:"Calle Trinidad, 1", tel:"984 08 28 94", aviso:"Según Michelin cierra martes y miércoles.", mapq:"El Recetario Trinidad 1 Gijón"},
+ {id:"r-ume", grupo:"autor", nombre:"Ume", tipo:"Cocina de producto", etq:"Qué pedir",
+  tapa:"Gambas rojas, virrey y carabineros", det:"Esteban Jirout y Úrsula Cid. También carne y caza de temporada. Entre 35 y 60 € según Guía Repsol.", dir:"Calle Santa Lucía, 13", mapq:"Ume restaurante Santa Lucía 13 Gijón"},
+ {id:"r-gloria", grupo:"autor", nombre:"Gloria", tipo:"Gastrobar de los Manzano", etq:"Qué pedir",
+  tapa:"Arroz con pitu de caleya y croquetas", det:"Esther y Nacho Manzano, de Casa Marcial. Menos de 35 € por persona según Guía Repsol.", dir:"Plaza Florencio Rodríguez, 3", mapq:"Gloria restaurante Plaza Florencio Rodríguez 3 Gijón"},
+ {id:"r-fumu", grupo:"autor", nombre:"Fūmu", tipo:"Barra de sushi para ocho", etq:"Qué pedir",
+  tapa:"Nigiri de gamba roja y menú omakase", det:"Álvaro Gragera y Carlos Fraguas, cerca del puerto deportivo.", dir:"Calle Marqués de San Esteban, 5", mapq:"Fūmu Marqués de San Esteban 5 Gijón"},
+ {id:"r-abarike", grupo:"autor", nombre:"Abarike", tipo:"Mar y brasa, formato omakase", etq:"Qué pedir",
+  tapa:"Ostras, vieiras y virrey a la brasa", det:"De la chef Lara Roguez. Menús Marea baja, Marea viva y Marea alta.", dir:"Calle Melquiades Álvarez, 3", aviso:"Conviene reservar.", mapq:"Abarike Melquiades Álvarez 3 Gijón"},
+ {id:"r-crespo", grupo:"autor", nombre:"V. Crespo", tipo:"Arroces", etq:"Qué pedir",
+  tapa:"Arroz con pitu y arroz con pulpo y oricios", det:"Abrió en 1994 Vicente y hoy lo lleva su hijo Marcos. Unos 65 € por persona.", dir:"Calle del Periodista Adeflor, 3", mapq:"V. Crespo Periodista Adeflor 3 Gijón"},
+ {id:"r-llumbre", grupo:"autor", nombre:"Llumbre", tipo:"Cocina a la brasa", etq:"Qué pedir",
+  tapa:"Carta y menú degustación", det:"Local pequeño: conviene reservar.", dir:"Calle Evaristo Valle, 1", mapq:"Llumbre Evaristo Valle 1 Gijón"},
+ {id:"r-pondala", grupo:"clasicos", nombre:"La Pondala", tipo:"Restaurante histórico", etq:"Qué pedir",
+  tapa:"Arroz con pollo y roast beef", det:"Desde 1891. La tarta que dio origen a la «gijonesa» sale de esta casa.", dir:"Avenida de Dionisio Cifuentes, 58", mapq:"La Pondala Dionisio Cifuentes 58 Gijón"},
+ {id:"r-sancho", grupo:"clasicos", nombre:"Mesón Sancho", tipo:"Mesón del centro", etq:"Qué pedir",
+  tapa:"Pixín y rubiel a la espalda", det:"Abrió a finales de los años sesenta. También parrilla y mollejas.", dir:"Calle Begoña, 18", mapq:"Mesón Sancho Calle Begoña 18 Gijón"},
+ {id:"r-zabala", grupo:"clasicos", nombre:"Antiguo Zabala", tipo:"Restaurante de Cimadevilla", etq:"Qué pedir",
+  tapa:"Ventresca de bonito a la brasa", det:"Un templo de la gastronomía gijonesa, según Directo al Paladar. Hay que reservar.", dir:"Calle Vizconde de Campo Grande, 2", mapq:"Antiguo Zabala Vizconde de Campo Grande 2 Gijón"},
+ {id:"r-planeta", grupo:"clasicos", nombre:"El Planeta", tipo:"El restaurante más antiguo de Gijón", etq:"Qué pedir",
+  tapa:"Parrochas, chipirones de potera y centollo", det:"En la Cuesta del Cholo, con terraza y vistas. Reserva los fines de semana.", dir:"Calle Tránsito de las Ballenas, 4", mapq:"El Planeta Tránsito de las Ballenas 4 Gijón"},
+ {id:"r-zamorana", grupo:"clasicos", nombre:"La Zamorana", tipo:"Restaurante de mariscos", etq:"Qué pedir",
+  tapa:"Fritos de pixín y pastel de centollo", det:"Abrió a mediados del siglo XX.", dir:"Avenida Hermanos Felgueroso, 38", mapq:"La Zamorana Avenida Hermanos Felgueroso 38 Gijón"},
+ {id:"r-sueve", grupo:"clasicos", nombre:"El Sueve", tipo:"Asador", etq:"Qué pedir",
+  tapa:"Solomillos y chuletas a la parrilla", det:"Abrió en los años ochenta. Unos 30 € por persona.", dir:"Calle Domingo García de la Fuente, 12", mapq:"El Sueve Domingo García de la Fuente 12 Gijón"},
+ {id:"r-bolera", grupo:"campo", nombre:"Asador La Bolera", tipo:"Asador con aparcamiento", etq:"Qué pedir",
+  tapa:"Chuletón", det:"Antiguo merendero con bolera. Hay que reservar.", dir:"Avenida del Jardín Botánico, 355", mapq:"Asador La Bolera Avenida del Jardín Botánico 355 Gijón"},
+ {id:"r-vinao", grupo:"campo", nombre:"Viñao (Lagar Viñao)", tipo:"Llagar y restaurante", etq:"Qué pedir",
+  tapa:"Cachopo y fabada", det:"Restaurante desde 1983 en un llagar de finales del siglo XIX. Terraza y aparcamiento.", dir:"Camino de Viñao, 96", mapq:"Viñao Camino de Viñao 96 Gijón"},
+ {id:"r-segundo", grupo:"campo", nombre:"Casa Segundo", tipo:"Restaurante de Cabueñes", etq:"Qué pedir",
+  tapa:"Fabada, pote y cabritu guisau", det:"Cuatro generaciones. Sidra natural de la casa.", dir:"Camino de las Quintas, 231", mapq:"Casa Segundo Camino de las Quintas 231 Gijón"}
+];
+var filtroC = "todas", grupoC = "todos";
+function renderComer(){
+  var ix = "";
+  COMER_GRUPOS.forEach(function(g){
+    var n = vivos("comer").filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn'+(grupoC===g.id?' on':'')+'" data-gc="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(grupoC==="todos"?' on':'')+'" data-gc="todos"><b>Todos</b></button>';
+  document.getElementById("indiceC").innerHTML = ix;
+  var html = "", algo = false;
+  COMER_GRUPOS.forEach(function(g){
+    if(grupoC!=="todos" && grupoC!==g.id) return;
+    var piezas = "", k = 0;
+    vivos("comer").forEach(function(t){
+      if(t.grupo!==g.id) return;
+      k++;
+      var e = est(t.id);
+      if(filtroC==="pendientes" && e.hecha) return;
+      if(filtroC==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, k, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaC").innerHTML = barraX("comer") + html;
+}
+
+/* ---------- Orden de los botones de inicio (arrastrar) ---------- */
+function ordenarInicio(){
+  var menu = document.querySelector(".menu"), orden = [];
+  try{ orden = JSON.parse(localStorage.getItem("gijon_orden_v1")||"[]"); }catch(e){}
+  orden.forEach(function(id){ var t = document.getElementById(id); if(t && t.parentNode===menu) menu.appendChild(t); });
+  var arrastre = null, temporizador = null, inicio = null, ultimoArrastre = 0;
+  function guardarOrden(){
+    var ids = Array.prototype.map.call(menu.querySelectorAll(".tile"), function(t){return t.id;});
+    try{ localStorage.setItem("gijon_orden_v1", JSON.stringify(ids)); }catch(e){}
+  }
+  function empezar(t){
+    arrastre = t; t.classList.add("arrastrando"); document.body.classList.add("moviendo");
+    if(navigator.vibrate){ try{ navigator.vibrate(30); }catch(e){} }
+  }
+  function mover(y){
+    var otros = Array.prototype.filter.call(menu.querySelectorAll(".tile"), function(x){return x!==arrastre;});
+    var antes = null;
+    for(var i=0;i<otros.length;i++){
+      var r = otros[i].getBoundingClientRect();
+      if(y < r.top + r.height/2){ antes = otros[i]; break; }
+    }
+    if(antes){ if(arrastre.nextElementSibling!==antes) menu.insertBefore(arrastre, antes); }
+    else if(menu.lastElementChild!==arrastre) menu.appendChild(arrastre);
+  }
+  function terminar(){
+    clearTimeout(temporizador); temporizador = null;
+    if(arrastre){ arrastre.classList.remove("arrastrando"); arrastre = null; document.body.classList.remove("moviendo"); ultimoArrastre = Date.now(); guardarOrden(); }
+    inicio = null;
+  }
+  Array.prototype.forEach.call(menu.querySelectorAll(".tile"), function(t){
+    t.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+    t.addEventListener("pointerdown", function(ev){
+      if(ev.button && ev.button!==0) return;
+      inicio = {x:ev.clientX, y:ev.clientY, id:ev.pointerId};
+      if(ev.target.closest(".asa")){ empezar(t); try{ t.setPointerCapture(ev.pointerId); }catch(e){} return; }
+      temporizador = setTimeout(function(){ empezar(t); try{ t.setPointerCapture(inicio.id); }catch(e){} }, 450);
+    });
+    t.addEventListener("pointermove", function(ev){
+      if(arrastre) return;
+      if(temporizador && inicio && (Math.abs(ev.clientX-inicio.x)>8 || Math.abs(ev.clientY-inicio.y)>8)){ clearTimeout(temporizador); temporizador = null; }
+    });
+    t.addEventListener("pointerup", terminar);
+    t.addEventListener("pointercancel", terminar);
+    t.addEventListener("click", function(ev){
+      if(Date.now()-ultimoArrastre<400){ ev.stopImmediatePropagation(); ev.preventDefault(); }
+    }, true);
+  });
+  document.addEventListener("pointermove", function(ev){ if(arrastre) mover(ev.clientY); });
+  document.addEventListener("pointerup", terminar);
+  document.addEventListener("pointercancel", terminar);
+  document.addEventListener("touchmove", function(ev){ if(arrastre) ev.preventDefault(); }, {passive:false});
+}
+
+
+function kmEntre(a,b){
+  var R=6371, r=Math.PI/180, dx=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r), dy=(b[0]-a[0])*r;
+  return Math.sqrt(dx*dx+dy*dy)*R;
+}
+function datosRuta(r){
+  var km=0, i, tr=[];
+  for(i=1;i<r.paradas.length;i++){ var a=r.paradas[i-1].c, b=r.paradas[i].c, k=(a&&b)?kmEntre(a,b)*1.3:0; tr.push(k); km+=k; }
+  return {km:km, tramos:tr, min:Math.round(km/4*60/5)*5};
+}
+function urlPaseo(r){
+  var P=conC(r), f=function(x){return x.c[0]+","+x.c[1];};
+  var u="https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+f(P[0])+"&destination="+f(P[P.length-1]);
+  if(P.length>2) u+="&waypoints="+P.slice(1,-1).map(f).join("%7C");
+  return u;
+}
+PASEOS.forEach(function(r){ r.paradas.forEach(function(p,i){ p.id = "w-"+r.id+"-"+(i+1); }); });
+function idP(r,i){ return r.paradas[i].id; }
+function rutasP(){
+  var l = PASEOS.filter(function(r){return !OCULTOS[r.id];});
+  EXTRAS.filter(function(x){return x.sec==="paseos";}).forEach(function(x){
+    l.push({id:x.id, x:true, color:"#c8281c", nombre:x.nombre, corto:x.nombre, intro:x.det||"", paradas:[]});
+  });
+  return l.map(function(r){
+    var extra = EXTRAS.filter(function(x){return x.sec==="paradas" && x.ruta===r.id;}).map(function(x){
+      return {id:x.id, n:x.nombre, d:x.det||"", u:x.web||"", dir:x.dir||"", c:null, x:true};
+    });
+    var c = {}; for(var k in r) c[k] = r[k];
+    c.paradas = r.paradas.filter(function(p){return !OCULTOS[p.id];}).concat(extra);
+    return c;
+  });
+}
+function conC(r){ return r.paradas.filter(function(x){return x.c;}); }
+function renderPaseos(){
+  var ix=document.getElementById("indiceP"), det=document.getElementById("detalleP");
+  if(!rutaP){
+    var h="";
+    rutasP().forEach(function(r){
+      var d=datosRuta(r), v=r.paradas.filter(function(x,i){return est(idP(r,i)).hecha;}).length;
+      h+='<button class="bbtn" style="--c:'+r.color+'" data-gp="'+r.id+'"><b>'+esc(r.corto)+'</b><span>'+r.paradas.length+' paradas'+(conC(r).length>1?' · ≈'+d.km.toFixed(1).replace(".",",")+' km':'')+' · '+v+' vistas</span></button>';
+    });
+    ix.innerHTML=h; ix.classList.remove("hidden"); det.classList.add("hidden");
+    document.getElementById("barraPi").innerHTML=barraX("paseos");
+    document.getElementById("tituloPaseos").textContent="Rutas andando";
+    return;
+  }
+  var r=rutasP().filter(function(x){return x.id===rutaP;})[0];
+  if(!r){ rutaP=null; renderPaseos(); return; }
+  document.getElementById("barraPi").innerHTML="";
+  ix.classList.add("hidden"); det.classList.remove("hidden");
+  var conMapa = conC(r).length>1;
+  document.getElementById("mapaP").classList.toggle("hidden", !conMapa);
+  document.querySelector("#detalleP .nota-mapa").classList.toggle("hidden", !conMapa);
+  document.getElementById("irP").classList.toggle("hidden", !conMapa);
+  document.getElementById("tituloPaseos").textContent=r.corto;
+  var d=datosRuta(r), v=0; r.paradas.forEach(function(x,i){ if(est(idP(r,i)).hecha) v++; });
+  document.getElementById("progP").textContent="Paradas vistas: "+v+" de "+r.paradas.length;
+  document.getElementById("barraP").style.width=(r.paradas.length?Math.round(v/r.paradas.length*100):0)+"%";
+  var hrs=Math.floor(d.min/60), mm=d.min%60;
+  document.getElementById("datosP").innerHTML=(conMapa?'<span>🚶 ≈ '+d.km.toFixed(1).replace(".",",")+' km</span><span>⏱ ≈ '+(hrs?hrs+' h ':'')+(mm?mm+' min':'')+' andando</span>':'')+'<span>📍 '+r.paradas.length+' paradas</span>';
+  document.getElementById("introP").innerHTML='<p>'+esc(r.intro)+'</p><p style="color:var(--gris);font-size:.9rem">'+(conMapa?'Distancia y tiempo calculados en línea recta entre paradas más un margen; sin contar las visitas.':'')+'</p>';
+  if(conMapa) document.getElementById("irP").href=urlPaseo(r);
+  var html="";
+  r.paradas.forEach(function(x,i){
+    var id=idP(r,i), e=est(id);
+    html+='<div class="card'+(e.hecha?' hecha':'')+'" id="c-'+id+'"><div class="cab"><div class="num">'+(i+1)+'</div><div><h3>'+esc(x.n)+'</h3></div>';
+    html+='<button class="fav'+(e.fav?' on':'')+'" data-fav="'+id+'" aria-label="Favorita">'+(e.fav?'★':'☆')+'</button></div>';
+    if(x.d) html+='<p class="desc">'+esc(x.d)+'</p>';
+    if(e.nota) html+='<div class="aviso" style="background:#fff8e1;border-left-color:var(--mostaza)"><b>Mi nota:</b> '+esc(e.nota).replace(/\n/g,"<br>")+'</div>';
+    html+='<details><summary>Mis notas</summary><textarea data-nota="'+id+'" placeholder="Qué te pareció, fotos que hacer…">'+esc(e.nota||"")+'</textarea></details>';
+    html+='<div class="botones"><button class="btn peq '+(e.hecha?'ok':'sec')+'" data-hecha="'+id+'">'+(e.hecha?'✔ Vista':'Marcar vista')+'</button>';
+    var wu=(x.u||"").trim(); if(wu && !/^https?:\/\//i.test(wu)) wu="https://"+wu;
+    if(wu) html+='<a class="btn peq sec" target="_blank" rel="noopener" href="'+esc(wu)+'">🌐 Más información</a>';
+    html+='<a class="btn peq sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+(x.c? x.c[0]+','+x.c[1] : encodeURIComponent(x.n+(x.dir?", "+x.dir:"")+", Gijón"))+'">📍 Cómo llegar</a></div>';
+    html+='<div class="botones">'+(x.x?'<button class="btn peq sec" data-xed="'+x.id+'">✏️ Editar</button>':'<span></span>')+'<button class="btn peq sec" data-xdel="'+x.id+'">'+(borrando===x.id?'¿Seguro? Pulsa otra vez':'🗑 Eliminar parada')+'</button></div></div>';
+    if(i<r.paradas.length-1 && d.tramos[i]>0) html+='<div class="tramo">⬇ ≈ '+(Math.round(d.tramos[i]*10)/10).toFixed(1).replace(".",",")+' km · '+Math.max(1,Math.round(d.tramos[i]/4*60))+' min</div>';
+  });
+  if(!r.paradas.length) html='<div class="vacio">Esta ruta no tiene paradas todavía.</div>';
+  document.getElementById("listaP").innerHTML=html;
+  document.getElementById("barraPd").innerHTML=barraX("paradas")+'<div class="botones barraX una"><button class="btn peq sec" data-xdel="'+r.id+'">'+(borrando===r.id?'¿Seguro? Pulsa otra vez':'🗑 Eliminar esta ruta')+'</button></div>';
+  if(conMapa) dibujarPaseo(r);
+}
+function dibujarPaseo(r){
+  var cont=document.getElementById("mapaP");
+  if(typeof L==="undefined"){ cont.innerHTML='<div class="vacio">El mapa necesita conexión a internet.</div>'; return; }
+  if(!mapaP){
+    mapaP=L.map("mapaP",{zoomControl:true});
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mapaP);
+    capaP=L.layerGroup().addTo(mapaP);
+  }
+  capaP.clearLayers();
+  var pts=conC(r).map(function(x){return x.c;});
+  L.polyline(pts,{color:r.color,weight:4,dashArray:"8,8",opacity:.9}).addTo(capaP);
+  r.paradas.forEach(function(x,i){
+    if(!x.c) return;
+    var ok=est(idP(r,i)).hecha;
+    var ic=L.divIcon({className:"",html:'<div class="pin'+(ok?' ok':'')+'">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]});
+    L.marker(x.c,{icon:ic}).bindTooltip(x.n).addTo(capaP);
+  });
+  mapaP.fitBounds(L.latLngBounds(pts),{padding:[24,24]});
+  setTimeout(function(){ mapaP.invalidateSize(); mapaP.fitBounds(L.latLngBounds(pts),{padding:[24,24]}); },100);
+}
+
+
+/* ---------- Añadir y eliminar en todas las secciones ---------- */
+var SECS = {
+  tapas:{arr:function(){return TAPAS;}, grupos:function(){return TAPAS_GRUPOS;}, etq:"Qué pedir", ton:"la tapa"},
+  museos:{arr:function(){return MUSEOS;}, grupos:function(){return MUSEOS_GRUPOS;}, etq:"Qué ver"},
+  comer:{arr:function(){return COMER;}, grupos:function(){return COMER_GRUPOS;}, etq:"Qué pedir"},
+  monu:{arr:function(){return MONU;}, grupos:function(){return MONU_GRUPOS;}, etq:"Qué ver"},
+  curio:{arr:function(){return CURIO;}, grupos:function(){return CURIO_GRUPOS;}, etq:"Qué ver"}
+};
+function vivos(sec){
+  return SECS[sec].arr().filter(function(t){return !OCULTOS[t.id];}).concat(EXTRAS.filter(function(x){return x.sec===sec;}));
+}
+function nOcultos(sec){ var n=0; for(var k in OCULTOS){ if(OCULTOS[k]===sec) n++; } return n; }
+function barraX(sec, sinAnadir){
+  var c = nOcultos(sec==="paradas"?"paseos":sec), h = "";
+  if(sinAnadir && !c) return "";
+  var una = (sinAnadir || !c) ? " una" : "";
+  h += '<div class="botones barraX'+una+'">';
+  if(!sinAnadir) h += '<button class="btn peq" data-xadd="'+sec+'">➕ Añadir</button>';
+  if(c) h += '<button class="btn peq sec" data-xrest="'+(sec==="paradas"?"paseos":sec)+'">↩ Restaurar eliminados ('+c+')</button>';
+  h += '</div>';
+  return h;
+}
+var CAMPOS = {
+  tapas:[["nombre","Nombre *"],["tipo","Tipo de sitio"],["dir","Dirección"],["tapa","Qué pedir"],["det","Detalle"],["web","Página web"]],
+  museos:[["nombre","Nombre *"],["tipo","Tipo"],["dir","Dirección"],["tapa","Qué ver"],["det","Detalle"],["web","Página web"]],
+  comer:[["nombre","Nombre *"],["tipo","Tipo de cocina"],["dir","Dirección"],["tapa","Qué pedir"],["det","Detalle"],["web","Página web"]],
+  monu:[["nombre","Nombre *"],["tipo","Tipo"],["dir","Dirección"],["tapa","Qué ver"],["det","Detalle"],["web","Página web"]],
+  curio:[["nombre","Nombre *"],["tipo","Tipo"],["dir","Dirección"],["tapa","Qué ver / el dato"],["det","Detalle"],["web","Página web"]],
+  paseos:[["nombre","Nombre de la ruta *"],["det","Introducción"]],
+  paradas:[["nombre","Nombre de la parada *"],["dir","Dirección (opcional)"],["det","Descripción"],["web","Enlace para saber más"]]
+};
+var formX = null; // {sec, item}
+function abrirX(sec, item){
+  formX = {sec:sec, item:item||null};
+  var t = item || {}, h = '<div class="form"><h3>'+(item?'Editar':'Añadir')+'</h3>';
+  CAMPOS[sec].forEach(function(c){
+    var long = (c[0]==="det");
+    h += '<label>'+esc(c[1])+'</label>' + (long ? '<textarea id="x-'+c[0]+'">'+esc(t[c[0]]||"")+'</textarea>' : '<input id="x-'+c[0]+'" value="'+esc(t[c[0]]||"")+'"'+(c[0]==="web"?' type="url" inputmode="url"':'')+'>');
+  });
+  if(SECS[sec]){
+    var gs = SECS[sec].grupos(), sel = t.grupo || (gs[0]&&gs[0].id) , gsel = (sec==="tapas"? grupoT : sec==="museos"? grupoM : sec==="comer"? grupoC : (XG[sec]||"todos"));
+    if(!item && gsel && gsel!=="todos") sel = gsel;
+    h += '<label>Apartado</label><select id="x-grupo">'+gs.map(function(g){return '<option value="'+g.id+'"'+(g.id===sel?' selected':'')+'>'+esc(g.nombre)+'</option>';}).join("")+'</select>';
+  }
+  h += '<div class="botones"><button class="btn" id="x-guardar">Guardar</button><button class="btn sec" id="x-cancelar">Cancelar</button></div></div>';
+  var m = document.getElementById("modalX"); m.innerHTML = h; m.classList.remove("hidden"); m.scrollTop = 0;
+}
+function cerrarX(){ formX = null; var m = document.getElementById("modalX"); m.classList.add("hidden"); m.innerHTML = ""; }
+function guardarX_(){
+  var v = function(k){ var e = document.getElementById("x-"+k); return e ? e.value.trim() : ""; };
+  var nombre = v("nombre");
+  if(!nombre){ var e0 = document.getElementById("x-nombre"); e0.focus(); e0.style.borderColor="#a50f2d"; return; }
+  var sec = formX.sec, t = formX.item;
+  if(!t){
+    t = {id:"x-"+Date.now().toString(36)+Math.floor(Math.random()*1000).toString(36), sec:sec, x:true};
+    if(sec==="paradas") t.ruta = rutaP;
+    EXTRAS.push(t);
+  }
+  CAMPOS[sec].forEach(function(c){ t[c[0]] = v(c[0]); });
+  if(SECS[sec]){ t.grupo = v("grupo"); t.etq = SECS[sec].etq; }
+  guardarX(); cerrarX();
+  if(sec==="paseos"||sec==="paradas") renderPaseos(); else mantenerScroll();
+}
+function eliminarX(id){
+  var ex = EXTRAS.filter(function(x){return x.id===id;})[0];
+  if(ex){
+    EXTRAS = EXTRAS.filter(function(x){return x.id!==id && x.ruta!==id;});
+  } else {
+    OCULTOS[id] = (seccion==="rutas"?"rutas":seccion);
+  }
+  delete ESTADO[id];
+  guardarX(); guardar();
+  if(seccion==="paseos"){ if(rutaP===id) rutaP = null; renderPaseos(); } else mantenerScroll();
+}
+function restaurarX(sec){
+  for(var k in OCULTOS){ if(OCULTOS[k]===sec) delete OCULTOS[k]; }
+  guardarX();
+  if(sec==="paseos") renderPaseos(); else mantenerScroll();
+}
+var XG = {monu:"todos", curio:"todos"}, XF = {monu:"todas", curio:"todas"};
+function renderX(sec){
+  var gs = SECS[sec].grupos(), todosV = vivos(sec), ix = "";
+  gs.forEach(function(g){
+    var n = todosV.filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn'+(XG[sec]===g.id?' on':'')+'" data-gx="'+sec+'|'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(XG[sec]==="todos"?' on':'')+'" data-gx="'+sec+'|todos"><b>Todos</b></button>';
+  document.getElementById("indice-"+sec).innerHTML = ix;
+  Array.prototype.forEach.call(document.querySelectorAll("#filtros-"+sec+" .chip"), function(c){ c.classList.toggle("on", c.dataset.fx===sec+"|"+XF[sec]); });
+  var html = "", algo = false;
+  gs.forEach(function(g){
+    if(XG[sec]!=="todos" && XG[sec]!==g.id) return;
+    var piezas = "", k = 0;
+    todosV.forEach(function(t){
+      if(t.grupo!==g.id) return;
+      k++;
+      var e = est(t.id);
+      if(XF[sec]==="pendientes" && e.hecha) return;
+      if(XF[sec]==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, k, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("lista-"+sec).innerHTML = barraX(sec) + html;
+}
+
+/* ---------- Estado ---------- */
+var ESTADO = {};   // id -> {hecha, fav, nota, web}
+var PROPIAS = [];  // sidrerías añadidas por la persona
+var K_EST = "gijon_sidrerías_v1", K_PRO = "gijon_propias_v1", K_OCU = "gijon_ocultos_v1", K_EXT = "gijon_extras_v1";
+var OCULTOS = {};  // id -> sección (elementos de serie eliminados)
+var EXTRAS = [];   // elementos añadidos en cualquier sección
+function cargar(){
+  try{ var s = localStorage.getItem(K_EST); if(s) ESTADO = JSON.parse(s)||{}; }catch(e){ ESTADO = {}; }
+  try{ var p = localStorage.getItem(K_PRO); if(p) PROPIAS = JSON.parse(p)||[]; }catch(e){ PROPIAS = []; }
+  try{ var o = localStorage.getItem(K_OCU); if(o) OCULTOS = JSON.parse(o)||{}; }catch(e){ OCULTOS = {}; }
+  try{ var x = localStorage.getItem(K_EXT); if(x) EXTRAS = JSON.parse(x)||[]; }catch(e){ EXTRAS = []; }
+}
+function guardarX(){ try{ localStorage.setItem(K_OCU, JSON.stringify(OCULTOS)); localStorage.setItem(K_EXT, JSON.stringify(EXTRAS)); }catch(e){} }
+function guardar(){ try{ localStorage.setItem(K_EST, JSON.stringify(ESTADO)); }catch(e){} }
+function guardarPropias(){ try{ localStorage.setItem(K_PRO, JSON.stringify(PROPIAS)); }catch(e){} }
+function est(id){ if(!ESTADO[id]) ESTADO[id] = {hecha:false,fav:false,nota:"",web:""}; return ESTADO[id]; }
+
+var filtro = "todas", editando = null, borrando = null, vista = "indice";
+
+/* ---------- Utilidades ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function dirMaps(t){ if(t.mapq) return t.mapq; return t.nombre+", "+(t.dir||"")+", Gijón"; }
+function urlLugar(t){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(dirMaps(t)); }
+function urlWeb(t){
+  var w = (t.web || est(t.id).web || "").trim();
+  if(!w) return "";
+  if(!/^https?:\/\//i.test(w)) w = "https://"+w;
+  return w;
+}
+function urlRuta(lista){
+  var pts = lista.map(function(t){ return (t.dir? t.dir : t.nombre)+", Gijón"; });
+  if(pts.length<2) return urlLugar(lista[0]);
+  var o = encodeURIComponent(pts[0]);
+  var d = encodeURIComponent(pts[pts.length-1]);
+  var w = pts.slice(1,-1).map(encodeURIComponent).join("%7C");
+  return "https://www.google.com/maps/dir/?api=1&origin="+o+"&destination="+d+(w?"&waypoints="+w:"")+"&travelmode=walking";
+}
+function todas(){ return TABERNAS.filter(function(t){return !OCULTOS[t.id];}).concat(PROPIAS); }
+function barriosTodos(){
+  var l = BARRIOS.slice(), vistos = {};
+  PROPIAS.forEach(function(t){
+    if(t.barrioNuevo && !vistos[t.barrioNuevo]){
+      vistos[t.barrioNuevo] = true;
+      l.push({id:"nuevo:"+t.barrioNuevo, nombre:t.barrioNuevo, sub:"Añadido por ti"});
+    }
+  });
+  return l;
+}
+function barrioDe(t){ return t.barrioNuevo ? "nuevo:"+t.barrioNuevo : t.barrio; }
+
+/* ---------- Render ---------- */
+function tarjeta(t, n, propia){
+  var e = est(t.id), web = urlWeb(t);
+  var h = '<div class="card'+(e.hecha?' hecha':'')+'" id="c-'+t.id+'">';
+  var pp = (propia===true), px = !!t.x;
+  h += '<div class="cab"><div class="num'+(pp?' mas':'')+'">'+(pp?'+':n)+'</div><div><h3>'+esc(t.nombre)+((pp||px)?'<span class="propia">tuya</span>':'')+'</h3>';
+  var sub = [t.anio, t.tipo].filter(Boolean).join(" · ");
+  if(sub) h += '<div class="sub">'+esc(sub)+'</div>';
+  h += '</div><button class="fav'+(e.fav?' on':'')+'" data-fav="'+t.id+'" aria-label="Favorita">'+(e.fav?'★':'☆')+'</button></div>';
+  if(t.tapa) h += '<div class="tapa"><div class="et">'+esc(t.etq||"Qué pedir")+'</div><div class="nom">'+esc(t.tapa)+'</div>'+(t.det?'<div class="det">'+esc(t.det)+'</div>':'')+'</div>';
+  h += '<div class="datos">'+(t.dir?'<div>📍 '+esc(t.dir)+'</div>':'')+(t.metro?'<div>🚇 '+esc(t.metro)+'</div>':'')+(t.horario?'<div>⏰ '+esc(t.horario)+'</div>':'')+(t.precio?'<div>💶 '+esc(t.precio)+'</div>':'')+(t.gratis?'<div>🆓 '+esc(t.gratis)+'</div>':'')+'</div>';
+  if(e.nota) h += '<div class="aviso" style="background:#fff8e1;border-left-color:var(--mostaza)"><b>Mi nota:</b> '+esc(e.nota).replace(/\n/g,"<br>")+'</div>';
+  if(t.aviso) h += '<div class="aviso">'+esc(t.aviso)+'</div>';
+  h += '<details><summary>Más: notas, web e historia</summary>';
+  h += '<p><b>Mis notas:</b></p><textarea data-nota="'+t.id+'" placeholder="Qué tal estuvo, qué pediste, precio…">'+esc(e.nota||"")+'</textarea>';
+  h += '<div class="webin"><p><b>Página web:</b></p><input type="url" inputmode="url" data-web="'+t.id+'" value="'+esc(t.web? t.web : (e.web||""))+'" placeholder="www.ejemplo.es"'+(t.web?' readonly':'')+' style="width:100%;border:2px solid var(--linea);border-radius:10px;padding:11px;font-size:1rem;font-family:inherit"></div>';
+  if(t.tambien && t.tambien.length){
+    h += '<p><b>También se pide:</b></p><ul class="tb">'+t.tambien.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>';
+  }
+  if(t.curio) h += '<p><b>Curiosidad:</b> '+esc(t.curio)+'</p>';
+  if(pp){
+    h += '<div class="botones"><button class="btn peq sec" data-editar="'+t.id+'">✏️ Editar</button>';
+    h += '<button class="btn peq sec" data-borrar="'+t.id+'">'+(borrando===t.id?'¿Seguro? Pulsa otra vez':'🗑 Borrar')+'</button></div>';
+  } else if(propia!=="ref"){
+    h += '<div class="botones">'+(px?'<button class="btn peq sec" data-xed="'+t.id+'">✏️ Editar</button>':'<span></span>');
+    h += '<button class="btn peq sec" data-xdel="'+t.id+'">'+(borrando===t.id?'¿Seguro? Pulsa otra vez':'🗑 Eliminar')+'</button></div>';
+  }
+  h += '</details>';
+  h += '<div class="botones">';
+  h += '<button class="btn peq '+(e.hecha?'ok':'sec')+'" data-hecha="'+t.id+'">'+(e.hecha?'✔ Visitada':'Marcar visitada')+'</button>';
+  h += '<a class="btn peq sec" target="_blank" rel="noopener" href="'+urlLugar(t)+'">📍 Cómo llegar</a>';
+  if(web) h += '<a class="btn peq sec" target="_blank" rel="noopener" href="'+esc(web)+'">🌐 Web</a>';
+  if(t.tel) h += '<a class="btn peq sec" href="tel:'+t.tel.replace(/\s/g,"")+'">📞 Llamar</a>';
+  h += '</div></div>';
+  return h;
+}
+
+function visible(t){
+  var e = est(t.id);
+  if(filtro==="pendientes") return !e.hecha;
+  if(filtro==="favoritas") return e.fav;
+  return true;
+}
+
+function render(){
+  var all = todas(), total = all.length, hechas = 0;
+  all.forEach(function(t){ if(est(t.id).hecha) hechas++; });
+  document.getElementById("progresoTxt").textContent = "Visitadas: "+hechas+" de "+total;
+  document.getElementById("barra").style.width = (total? Math.round(hechas/total*100) : 0)+"%";
+
+  var ind = document.getElementById("vistaIndice"), lis = document.getElementById("vistaLista");
+  ind.classList.toggle("hidden", vista!=="indice");
+  lis.classList.toggle("hidden", vista==="indice");
+  var bs = barriosTodos();
+  document.getElementById("tituloRutas").textContent = vista==="indice" ? "Rutas sidrerías" : (vista==="todos" ? "Todas las sidrerías" : ((bs.filter(function(b){return b.id===vista;})[0]||{}).nombre || "Barrio"));
+  document.getElementById("volver").textContent = vista==="indice" ? "‹ Gijón" : "‹ Barrios";
+
+  if(vista==="indice"){
+    var h = "";
+    bs.forEach(function(b){
+      var n = all.filter(function(t){return barrioDe(t)===b.id;});
+      var v = n.filter(function(t){return est(t.id).hecha;}).length;
+      h += '<button class="bbtn" style="--c:'+(COLORES[b.id]||"#7a1f2b")+'" data-barrio="'+esc(b.id)+'"><b>'+esc(b.corto||b.nombre)+'</b><span>'+n.length+(n.length===1?' sidrería':' sidrerías')+' · '+v+(v===1?' visitada':' visitadas')+'</span></button>';
+    });
+    h += '<button class="bbtn ancho" data-barrio="todos"><b>Ver todas las sidrerías</b></button>';
+    document.getElementById("indice").innerHTML = h;
+    iniciarMapa();
+    return;
+  }
+
+  var html = "", algo = false;
+  bs.forEach(function(b){
+    if(vista!=="todos" && b.id!==vista) return;
+    var base = TABERNAS.filter(function(t){return barrioDe(t)===b.id && !OCULTOS[t.id];});
+    var mias = PROPIAS.filter(function(t){return barrioDe(t)===b.id;});
+    var piezas = "", visibles = [];
+    base.forEach(function(t){
+      if(visible(t)){
+        piezas += tarjeta(t, TABERNAS.indexOf(t)+1, false);
+        if(t.camino && filtro==="todas") piezas += '<div class="camino">🚶 '+esc(t.camino)+'</div>';
+        visibles.push(t); algo = true;
+      }
+    });
+    mias.forEach(function(t){
+      if(visible(t)){ piezas += tarjeta(t, "+", true); visibles.push(t); algo = true; }
+    });
+    if(piezas){
+      if(vista==="todos") html += '<div class="barrio"><span>'+esc(b.nombre)+'</span><small>'+esc(b.sub)+'</small></div>';
+      html += '<div class="barrio-acc"><a target="_blank" rel="noopener" href="'+urlRuta(visibles)+'">🗺️ '+(visibles.length>1?'Ruta en Maps':'Ver en Maps')+'</a></div>';
+      html += piezas;
+    }
+  });
+  if(!algo) html = '<div class="vacio">No hay ninguna sidrería en esta lista todavía.</div>';
+  document.getElementById("lista").innerHTML = barraX("rutas",true) + html;
+}
+
+function renderTapas(){
+  var ix = "";
+  TAPAS_GRUPOS.forEach(function(g){
+    var n = itemsGrupo(g.id).length;
+    ix += '<button class="bbtn'+(grupoT===g.id?' on':'')+'" data-salto="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(grupoT==="todos"?' on':'')+'" data-salto="todos"><b>Todos los platos</b></button>';
+  document.getElementById("indiceT").innerHTML = ix;
+  var html = "", algo = false;
+  TAPAS_GRUPOS.forEach(function(g){
+    var piezas = "";
+    if(grupoT!=="todos" && grupoT!==g.id) return;
+    itemsGrupo(g.id).forEach(function(it, i){
+      var t = it.t, e = est(t.id);
+      if(filtroT==="pendientes" && e.hecha) return;
+      if(filtroT==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, i+1, it.ref?"ref":false);
+      if(it.ref) piezas += '<div class="enruta">🍎 También está en Rutas sidrerías</div>';
+      algo = true;
+    });
+    if(piezas) html += '<div class="barrio" id="g-'+g.id+'"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaT").innerHTML = barraX("tapas") + html;
+}
+
+function renderMuseos(){
+  var ix = "";
+  MUSEOS_GRUPOS.forEach(function(g){
+    var n = vivos("museos").filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn'+(grupoM===g.id?' on':'')+'" data-gm="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(grupoM==="todos"?' on':'')+'" data-gm="todos"><b>Todos</b></button>';
+  document.getElementById("indiceM").innerHTML = ix;
+  var html = "", algo = false;
+  MUSEOS_GRUPOS.forEach(function(g){
+    if(grupoM!=="todos" && grupoM!==g.id) return;
+    var piezas = "", k = 0;
+    vivos("museos").forEach(function(t){
+      if(t.grupo!==g.id) return;
+      k++;
+      var e = est(t.id);
+      if(filtroM==="pendientes" && e.hecha) return;
+      if(filtroM==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, k, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaM").innerHTML = barraX("museos") + html;
+}
+
+/* ---------- Mapa ---------- */
+var ZONAS = {
+  playa: [[43.5450,-5.6640],[43.5455,-5.6595],[43.5425,-5.6520],[43.5385,-5.6515],[43.5395,-5.6585],[43.5418,-5.6635]]
+};
+var COLORES = {playa:"#c8281c", ciudad:"#1f5fa8", afueras:"#2f6b3f"};
+var PUNTOS = [
+  {n:"Plaza Mayor", c:[43.54508,-5.66223]},
+  {n:"Elogio del Horizonte", c:[43.54917,-5.66306]},
+  {n:"Teatro Jovellanos", c:[43.5394,-5.6612]},
+  {n:"Ciudadela", c:[43.541035,-5.658411]},
+  {n:"Estación del Norte", c:[43.5409,-5.6729]},
+  {n:"Acuario", c:[43.5422,-5.6765]}
+];
+var mapa = null;
+function iniciarMapa(){
+  var cont = document.getElementById("mapa");
+  if(typeof L==="undefined"){ cont.innerHTML = '<div class="vacio">El mapa necesita conexión a internet.</div>'; return; }
+  if(mapa){ setTimeout(function(){ mapa.invalidateSize(); }, 50); return; }
+  mapa = L.map("mapa", {zoomControl:true});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(mapa);
+  var centrales = [];
+  BARRIOS.forEach(function(b){
+    var z = ZONAS[b.id]; if(!z) return;
+    var c = COLORES[b.id];
+    var poly = L.polygon(z, {color:c, weight:3, fillColor:c, fillOpacity:.22}).addTo(mapa);
+    poly.bindTooltip(b.corto||b.nombre, {permanent:true, direction:"center", className:"zona"});
+    poly.on("click", function(){ ir("#b-"+encodeURIComponent(b.id)); });
+    centrales.push(poly);
+  });
+  PUNTOS.forEach(function(p){
+    var m = L.circleMarker(p.c, {radius:6, color:"#555", weight:2, fillColor:"#fff", fillOpacity:1}).addTo(mapa);
+    m.bindTooltip(p.n);
+    centrales.push(m);
+  });
+  mapa.fitBounds(L.featureGroup(centrales).getBounds(), {padding:[8,8]});
+  var etiquetas = function(){ cont.classList.toggle("sin-etiquetas", mapa.getZoom()<14); };
+  mapa.on("zoomend", etiquetas); etiquetas();
+  setTimeout(function(){ mapa.invalidateSize(); }, 100);
+}
+
+/* ---------- Formulario: añadir / editar ---------- */
+function formulario(t){
+  var e = t ? est(t.id) : {nota:"",web:""};
+  var op = BARRIOS.map(function(b){ return '<option value="'+b.id+'"'+((t ? t.barrio===b.id : vista===b.id)?' selected':'')+'>'+esc(b.nombre)+'</option>'; }).join("");
+  var nuevos = {}; PROPIAS.forEach(function(x){ if(x.barrioNuevo) nuevos[x.barrioNuevo]=1; });
+  Object.keys(nuevos).forEach(function(n){ op += '<option value="nuevo:'+esc(n)+'"'+(t && t.barrioNuevo===n?' selected':'')+'>'+esc(n)+'</option>'; });
+  op += '<option value="__otro">➕ Otro barrio (lo escribo yo)</option>';
+  var h = '<div class="form"><h3>'+(t?'Editar sidrería':'Añadir una sidrería')+'</h3>';
+  h += '<label>Nombre *</label><input id="f-nombre" value="'+esc(t?t.nombre:"")+'" placeholder="Nombre de la sidrería">';
+  h += '<label>Barrio</label><select id="f-barrio">'+op+'</select>';
+  h += '<input id="f-barrio-nuevo" class="hidden" placeholder="Nombre del barrio" style="margin-top:8px">';
+  h += '<label>Dirección</label><input id="f-dir" value="'+esc(t?t.dir:"")+'" placeholder="Calle y número">';
+  h += '<label>Tapa o plato típico</label><input id="f-tapa" value="'+esc(t?t.tapa:"")+'" placeholder="Lo que hay que pedir">';
+  h += '<label>Página web</label><input id="f-web" type="url" inputmode="url" value="'+esc(e.web||"")+'" placeholder="www.ejemplo.es">';
+  h += '<label>Teléfono</label><input id="f-tel" type="tel" value="'+esc(t?t.tel:"")+'">';
+  h += '<label>Mis notas</label><textarea id="f-nota">'+esc(e.nota||"")+'</textarea>';
+  h += '<div class="botones"><button class="btn" id="f-guardar">Guardar</button><button class="btn sec" id="f-cancelar">Cancelar</button></div></div>';
+  return h;
+}
+function abrirForm(t){
+  editando = t ? t.id : null;
+  var f = document.getElementById("formAnadir");
+  f.innerHTML = formulario(t); f.classList.remove("hidden");
+  f.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function cerrarForm(){
+  editando = null;
+  var f = document.getElementById("formAnadir"); f.classList.add("hidden"); f.innerHTML = "";
+}
+function guardarForm(){
+  var v = function(id){ return document.getElementById(id).value.trim(); };
+  var nombre = v("f-nombre");
+  if(!nombre){ document.getElementById("f-nombre").focus(); document.getElementById("f-nombre").style.borderColor="#a50f2d"; return; }
+  var sel = document.getElementById("f-barrio").value, barrio = "", barrioNuevo = "";
+  if(sel==="__otro"){ barrioNuevo = v("f-barrio-nuevo"); if(!barrioNuevo){ document.getElementById("f-barrio-nuevo").focus(); return; } }
+  else if(sel.indexOf("nuevo:")===0){ barrioNuevo = sel.slice(6); }
+  else { barrio = sel; }
+  var datos = {nombre:nombre, barrio:barrio, barrioNuevo:barrioNuevo, dir:v("f-dir"), tapa:v("f-tapa"), tel:v("f-tel"), tipo:"", anio:""};
+  var t;
+  if(editando){
+    t = PROPIAS.filter(function(x){return x.id===editando;})[0];
+    for(var k in datos) t[k] = datos[k];
+  } else {
+    datos.id = "p"+Date.now().toString(36)+Math.floor(Math.random()*1000).toString(36);
+    PROPIAS.push(datos); t = datos;
+  }
+  var e = est(t.id); e.web = v("f-web"); e.nota = document.getElementById("f-nota").value;
+  guardar(); guardarPropias(); cerrarForm();
+  if(vista!=="todos") vista = barrioDe(t);
+  render();
+  var c = document.getElementById("c-"+t.id); if(c) c.scrollIntoView({block:"center"});
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],[data-gp],[data-fc],[data-gc],[data-xdel],[data-xed],[data-xadd],[data-xrest],[data-gx],[data-fx],#x-guardar,#x-cancelar,#otrasP,#btnAnadir,#f-guardar,#f-cancelar");
+  if(!el) return;
+  if(el.id==="x-guardar"){ guardarX_(); return; }
+  if(el.id==="x-cancelar"){ cerrarX(); return; }
+  if(el.dataset.xadd){ abrirX(el.dataset.xadd, null); return; }
+  if(el.dataset.xrest){ restaurarX(el.dataset.xrest); return; }
+  if(el.dataset.xed){
+    var it = EXTRAS.filter(function(x){return x.id===el.dataset.xed;})[0];
+    if(it) abrirX(it.sec, it); return;
+  }
+  if(el.dataset.xdel){
+    var did = el.dataset.xdel;
+    if(borrando===did){ borrando = null; eliminarX(did); }
+    else { borrando = did; mantenerScroll(); }
+    return;
+  }
+  if(el.dataset.gx){ var pg = el.dataset.gx.split("|"); XG[pg[0]] = pg[1]; renderX(pg[0]); return; }
+  if(el.dataset.fx){ var pf = el.dataset.fx.split("|"); XF[pf[0]] = pf[1]; renderX(pf[0]); return; }
+  if(el.dataset.salto){ grupoT = el.dataset.salto; renderTapas(); return; }
+  if(el.dataset.gc){ grupoC = el.dataset.gc; renderComer(); return; }
+  if(el.dataset.fc){
+    filtroC = el.dataset.fc;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosC .chip"), function(c){ c.classList.toggle("on", c.dataset.fc===filtroC); });
+    renderComer(); return;
+  }
+  if(el.dataset.gp){ rutaP = el.dataset.gp; renderPaseos(); window.scrollTo(0,0); return; }
+  if(el.id==="otrasP"){ rutaP = null; renderPaseos(); window.scrollTo(0,0); return; }
+  if(el.dataset.gm){ grupoM = el.dataset.gm; renderMuseos(); return; }
+  if(el.dataset.fm){
+    filtroM = el.dataset.fm;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosM .chip"), function(c){ c.classList.toggle("on", c.dataset.fm===filtroM); });
+    renderMuseos(); return;
+  }
+  if(el.dataset.ft){
+    filtroT = el.dataset.ft;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosT .chip"), function(c){ c.classList.toggle("on", c.dataset.ft===filtroT); });
+    renderTapas(); return;
+  }
+  if(el.dataset.barrio){ ir("#b-"+encodeURIComponent(el.dataset.barrio)); return; }
+  if(el.id==="btnAnadir"){ abrirForm(null); return; }
+  if(el.id==="f-guardar"){ guardarForm(); return; }
+  if(el.id==="f-cancelar"){ cerrarForm(); return; }
+  if(el.dataset.editar){
+    abrirForm(PROPIAS.filter(function(x){return x.id===el.dataset.editar;})[0]); return;
+  }
+  if(el.dataset.borrar){
+    var id = el.dataset.borrar;
+    if(borrando===id){
+      PROPIAS = PROPIAS.filter(function(x){return x.id!==id;}); delete ESTADO[id]; borrando = null;
+      guardar(); guardarPropias(); render();
+    } else { borrando = id; mantenerScroll(true); }
+    return;
+  }
+  if(el.dataset.hecha){
+    var e1 = est(el.dataset.hecha); e1.hecha = !e1.hecha; guardar(); mantenerScroll();
+  } else if(el.dataset.fav){
+    var e2 = est(el.dataset.fav); e2.fav = !e2.fav; guardar(); mantenerScroll();
+  } else if(el.dataset.f){
+    filtro = el.dataset.f;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtros .chip"), function(c){ c.classList.toggle("on", c.dataset.f===filtro); });
+    render();
+  }
+});
+document.addEventListener("change", function(ev){
+  var t = ev.target;
+  if(t.id==="f-barrio"){ document.getElementById("f-barrio-nuevo").classList.toggle("hidden", t.value!=="__otro"); return; }
+  if(t.dataset && t.dataset.web){ est(t.dataset.web).web = t.value.trim(); guardar(); mantenerScroll(true); }
+});
+function mantenerScroll(){
+  var y = window.scrollY;
+  var abiertos = Array.prototype.map.call(document.querySelectorAll("details[open]"), function(d){ return d.closest(".card").id; });
+  if(seccion==="tapas") renderTapas(); else if(seccion==="museos") renderMuseos(); else if(seccion==="paseos") renderPaseos(); else if(seccion==="comer") renderComer(); else if(seccion==="monu"||seccion==="curio") renderX(seccion); else render();
+  abiertos.forEach(function(id){ var c=document.getElementById(id); if(c){ var d=c.querySelector("details"); if(d) d.open=true; } });
+  window.scrollTo(0,y);
+}
+document.addEventListener("input", function(ev){
+  var t = ev.target;
+  if(t.dataset && t.dataset.nota){ est(t.dataset.nota).nota = t.value; guardar(); }
+});
+
+function aplicar(){
+  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas"), enMuseos = (h==="#museos"), enPaseos = (h==="#paseos"), enComer = (h==="#comer"), enMonu = (h==="#monu"), enCurio = (h==="#curio");
+  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas || enMuseos || enPaseos || enComer || enMonu || enCurio);
+  document.getElementById("rutas").classList.toggle("hidden", !enRutas);
+  document.getElementById("tapas").classList.toggle("hidden", !enTapas);
+  document.getElementById("museos").classList.toggle("hidden", !enMuseos);
+  document.getElementById("paseos").classList.toggle("hidden", !enPaseos);
+  document.getElementById("comer").classList.toggle("hidden", !enComer);
+  document.getElementById("monu").classList.toggle("hidden", !enMonu);
+  document.getElementById("curio").classList.toggle("hidden", !enCurio);
+  cerrarX(); borrando = null;
+  seccion = enMonu ? "monu" : enCurio ? "curio" : enTapas ? "tapas" : (enComer ? "comer" : enPaseos ? "paseos" : enMuseos ? "museos" : (enRutas ? "rutas" : "inicio"));
+  if(enMuseos){ borrando = null; renderMuseos(); }
+  if(enPaseos){ rutaP = null; renderPaseos(); }
+  if(enComer){ borrando = null; renderComer(); }
+  if(enMonu){ renderX("monu"); }
+  if(enCurio){ renderX("curio"); }
+  if(enTapas){ borrando = null; renderTapas(); }
+  if(enRutas){
+    vista = h.indexOf("#b-")===0 ? decodeURIComponent(h.slice(3)) : "indice";
+    if(vista!=="indice" && vista!=="todos" && !barriosTodos().some(function(b){return b.id===vista;})) vista = "indice";
+    borrando = null; cerrarForm();
+    render();
+  }
+  window.scrollTo(0,0);
+}
+function ir(hash){
+  try{ history.pushState({n:1},"",hash); }catch(e){ location.hash = hash; }
+  aplicar();
+}
+document.getElementById("abrirRutas").addEventListener("click", function(){ ir("#rutas"); });
+document.getElementById("abrirTapas").addEventListener("click", function(){ ir("#tapas"); });
+document.getElementById("abrirMuseos").addEventListener("click", function(){ ir("#museos"); });
+document.getElementById("abrirComer").addEventListener("click", function(){ ir("#comer"); });
+document.getElementById("abrirMonu").addEventListener("click", function(){ ir("#monu"); });
+document.getElementById("abrirCurio").addEventListener("click", function(){ ir("#curio"); });
+["monu","curio"].forEach(function(id){
+  document.getElementById("volver-"+id).addEventListener("click", function(){
+    if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+  });
+});
+document.getElementById("volverComer").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
+document.getElementById("abrirPaseos").addEventListener("click", function(){ ir("#paseos"); });
+document.getElementById("volverPaseos").addEventListener("click", function(){
+  if(rutaP){ rutaP = null; renderPaseos(); window.scrollTo(0,0); return; }
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
+document.getElementById("volverMuseos").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
+document.getElementById("volverTapas").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
+document.getElementById("volver").addEventListener("click", function(){
+  var destino = vista==="indice" ? (location.pathname||"./") : "#rutas";
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",destino); }catch(e){} aplicar(); }
+});
+window.addEventListener("popstate", aplicar);
+window.addEventListener("hashchange", aplicar);
+
+/* ---------- Inicio ---------- */
+cargar();
+ordenarInicio();
+aplicar();
+
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>
